@@ -1,32 +1,26 @@
 /**
  * POST /api/score
  *
- * Streaming route for real-time experience scoring with Claude via Wavespeed
+ * Simplified scoring endpoint using direct Claude prompting
  *
  * Request body:
  * {
  *   experienceId: string,
- *   runId: number,
- *   messages: Array<{role: 'user' | 'assistant', content: string}>
+ *   runId: number
  * }
  */
 
-import { streamText, convertToModelMessages, UIMessage, stepCountIs } from 'ai';
-import { llm, validateLLMConfig } from '@/lib/llm';
-import { SCORING_SYSTEM_PROMPT, buildScoringTools } from '@/lib/scoring/agent';
-import { getExperienceById } from '@/db/queries';
 import { getCurrentDid } from '@/lib/auth';
-import { appendTraceEvent } from '@/db/queries';
+import { getExperienceById, finalizeRun } from '@/db/queries';
+import { scoreExperienceSimple } from '@/lib/scoring/simple';
+import type { ScoringExperience } from '@/lib/scoring/subscores';
 
 export const maxDuration = 60;
 
 export async function POST(req: Request) {
   try {
-    // Validate LLM configuration
-    validateLLMConfig();
-
     const body = await req.json();
-    let { experienceId, runId, messages } = body;
+    let { experienceId, runId } = body;
 
     // Validate required fields
     if (!experienceId || !runId) {
@@ -36,11 +30,6 @@ export async function POST(req: Request) {
         }),
         { status: 400, headers: { 'Content-Type': 'application/json' } }
       );
-    }
-
-    // Initialize messages if not provided
-    if (!messages || !Array.isArray(messages)) {
-      messages = [];
     }
 
     // Get current user DID
@@ -70,84 +59,43 @@ export async function POST(req: Request) {
     }
 
     // Convert experience to ScoringExperience format
-    const scoringExperience = {
+    const scoringExperience: ScoringExperience = {
       name: experience.name,
       category: experience.category,
       tags: experience.tags || [],
       metadata: experience.metadata || {},
     };
 
-    // Build scoring tools
-    const tools = buildScoringTools(experienceId, runId, scoringExperience);
+    console.log(`[${new Date().toISOString()}] Starting simple score for experience ${experienceId}, run ${runId}`);
 
-    let stepIndex = 0;
+    // Get score using deterministic subscores against user's profile
+    const score = await scoreExperienceSimple(scoringExperience, currentDid);
 
-    // Stream text with tool use
-    const result = streamText({
-      model: llm.sonnet,
-      system: SCORING_SYSTEM_PROMPT,
-      messages: await convertToModelMessages(messages as UIMessage[]),
-      tools,
-      stopWhen: stepCountIs(20),
-      onStepFinish: async (event) => {
-        try {
-          // Log tool calls and responses
-          if (event.toolCalls && event.toolCalls.length > 0) {
-            for (const toolCall of event.toolCalls) {
-              const args = 'args' in toolCall ? (toolCall.args as Record<string, any>) : {};
-              await appendTraceEvent(
-                runId,
-                stepIndex,
-                toolCall.toolName,
-                args,
-                undefined,
-                'running',
-                undefined,
-                new Date()
-              );
-              stepIndex++;
-            }
-          }
+    console.log(`[${new Date().toISOString()}] Score completed: forYou=${score.forYouScore}, crowd=${score.crowdScore}`);
 
-          // Log tool results
-          if (event.toolResults && event.toolResults.length > 0) {
-            for (const result of event.toolResults) {
-              await appendTraceEvent(
-                runId,
-                stepIndex,
-                result.toolName,
-                undefined,
-                (result as any).result as Record<string, any>,
-                'complete',
-                undefined,
-                new Date()
-              );
-              stepIndex++;
-            }
-          }
+    // Finalize the run in the database
+    await finalizeRun(
+      runId,
+      score.forYouScore,
+      score.crowdScore,
+      score.subscores,
+      [],
+      score.rationale
+    );
 
-          // Log text output
-          if (event.text) {
-            await appendTraceEvent(
-              runId,
-              stepIndex,
-              undefined,
-              undefined,
-              undefined,
-              'complete',
-              event.text,
-              new Date()
-            );
-            stepIndex++;
-          }
-        } catch (error) {
-          console.error('Error logging trace event:', error);
-          // Don't fail the streaming response on logging errors
-        }
-      },
-    });
+    console.log(`[${new Date().toISOString()}] Run finalized in database`);
 
-    return result.toTextStreamResponse();
+    // Return the score as JSON
+    return new Response(
+      JSON.stringify({
+        success: true,
+        score: score.forYouScore,
+        crowdScore: score.crowdScore,
+        rationale: score.rationale,
+        subscores: score.subscores,
+      }),
+      { status: 200, headers: { 'Content-Type': 'application/json' } }
+    );
   } catch (error) {
     console.error('Error in /api/score:', error);
     return new Response(

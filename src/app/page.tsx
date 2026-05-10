@@ -2,8 +2,6 @@ import { redirect } from 'next/navigation';
 import { getCurrentDid } from '@/lib/auth';
 import { listExperiencesWithLatestScore } from '@/db/queries';
 import { ExperienceCard } from '@/components/experience-card';
-import { BottomTabBar } from '@/components/bottom-tab-bar';
-import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 
 interface Subscore {
@@ -36,10 +34,22 @@ export default async function FeedPage() {
       {/* Feed Content */}
       <div className="flex-1 overflow-y-auto">
         {experiences.length === 0 ? (
-          <div className="flex flex-col items-center justify-center p-6 min-h-96 text-center">
-            <p className="text-gray-600 mb-4">No experiences yet.</p>
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '24px', minHeight: '384px', textAlign: 'center' }}>
+            <p style={{ color: '#666', marginBottom: '16px' }}>No experiences yet.</p>
             <Link href="/experiences/new">
-              <Button>Create your first experience</Button>
+              <button style={{
+                backgroundColor: 'rgb(37, 99, 235)',
+                color: 'white',
+                fontWeight: 'bold',
+                padding: '12px 24px',
+                border: 'none',
+                borderRadius: '8px',
+                fontSize: '16px',
+                cursor: 'pointer',
+                boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)'
+              }}>
+                Create your first experience
+              </button>
             </Link>
           </div>
         ) : (
@@ -94,17 +104,34 @@ export default async function FeedPage() {
       </div>
 
       {/* Floating Add Button */}
-      <Link
-        href="/experiences/new"
-        className="fixed bottom-24 right-4 z-20"
-      >
-        <Button className="rounded-full w-14 h-14 p-0 flex items-center justify-center">
-          <span className="text-xl">+</span>
-        </Button>
-      </Link>
+      <div style={{ position: 'fixed', bottom: '96px', right: '16px', zIndex: 20 }}>
+        <Link href="/experiences/new">
+          <button style={{
+            backgroundColor: 'rgb(37, 99, 235)',
+            color: 'white',
+            width: '56px',
+            height: '56px',
+            borderRadius: '50%',
+            border: 'none',
+            fontSize: '24px',
+            fontWeight: 'bold',
+            cursor: 'pointer',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
+            transition: 'background-color 0.2s'
+          }}>
+            +
+          </button>
+        </Link>
+        <style>{`
+          a:hover button {
+            background-color: rgb(29, 78, 216);
+          }
+        `}</style>
+      </div>
 
-      {/* Bottom Tab Bar */}
-      <BottomTabBar />
     </div>
   );
 }

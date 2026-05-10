@@ -1,14 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { createAndScoreExperience } from './actions';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 
 export default function NewExperiencePage() {
-  const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [formData, setFormData] = useState({
@@ -42,35 +37,63 @@ export default function NewExperiencePage() {
   };
 
   return (
-    <div className="flex flex-col min-h-screen bg-white pb-24">
-      <div className="bg-gradient-to-r from-blue-600 to-blue-700 text-white p-6 shadow-md">
-        <h1 className="text-3xl font-bold">LifeScore</h1>
-        <p className="text-blue-100 mt-1">Create a new experience</p>
+    <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', backgroundColor: '#fff' }}>
+      <div style={{
+        backgroundImage: 'linear-gradient(to right, rgb(37, 99, 235), rgb(29, 78, 216))',
+        color: 'white',
+        padding: '24px',
+        boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)'
+      }}>
+        <h1 style={{ fontSize: '32px', fontWeight: 'bold', margin: 0 }}>LifeScore</h1>
+        <p style={{ color: 'rgb(191, 219, 254)', marginTop: '8px' }}>Create a new experience</p>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-6">
-        <form onSubmit={handleSubmit} className="space-y-6 max-w-2xl">
-          <div className="space-y-2">
-            <Label htmlFor="name" className="text-black font-bold text-lg">Experience Name</Label>
-            <Input
+      <div style={{ flex: 1, overflowY: 'auto', padding: '24px' }}>
+        <form onSubmit={handleSubmit} style={{ maxWidth: '800px' }}>
+          <div style={{ marginBottom: '24px' }}>
+            <label htmlFor="name" style={{ display: 'block', color: '#000', fontWeight: 'bold', fontSize: '18px', marginBottom: '8px' }}>
+              Experience Name
+            </label>
+            <input
               id="name"
+              type="text"
               placeholder="e.g., Dinner at Mario's"
               value={formData.name}
               onChange={(e) => setFormData({ ...formData, name: e.target.value })}
               required
               disabled={isLoading}
-              className="text-base p-3 border-2 border-gray-300"
+              style={{
+                width: '100%',
+                padding: '12px',
+                fontSize: '16px',
+                border: '2px solid #ccc',
+                borderRadius: '6px',
+                boxSizing: 'border-box',
+                backgroundColor: '#fff',
+                color: '#000'
+              }}
             />
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="category" className="text-black font-bold text-lg">Category</Label>
+          <div style={{ marginBottom: '24px' }}>
+            <label htmlFor="category" style={{ display: 'block', color: '#000', fontWeight: 'bold', fontSize: '18px', marginBottom: '8px' }}>
+              Category
+            </label>
             <select
               id="category"
-              className="w-full px-3 py-3 border-2 border-gray-300 rounded-md bg-white text-black text-base"
               value={formData.category}
               onChange={(e) => setFormData({ ...formData, category: e.target.value })}
               disabled={isLoading}
+              style={{
+                width: '100%',
+                padding: '12px',
+                fontSize: '16px',
+                border: '2px solid #ccc',
+                borderRadius: '6px',
+                boxSizing: 'border-box',
+                backgroundColor: '#fff',
+                color: '#000'
+              }}
             >
               <option value="restaurant">Restaurant</option>
               <option value="cafe">Cafe</option>
@@ -82,37 +105,73 @@ export default function NewExperiencePage() {
             </select>
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="tags" className="text-black font-bold text-lg">Tags (comma-separated)</Label>
-            <Input
+          <div style={{ marginBottom: '24px' }}>
+            <label htmlFor="tags" style={{ display: 'block', color: '#000', fontWeight: 'bold', fontSize: '18px', marginBottom: '8px' }}>
+              Tags (comma-separated)
+            </label>
+            <input
               id="tags"
+              type="text"
               placeholder="e.g., Italian, fine-dining, romantic"
               value={formData.tags}
               onChange={(e) => setFormData({ ...formData, tags: e.target.value })}
               disabled={isLoading}
+              style={{
+                width: '100%',
+                padding: '12px',
+                fontSize: '16px',
+                border: '2px solid #ccc',
+                borderRadius: '6px',
+                boxSizing: 'border-box',
+                backgroundColor: '#fff',
+                color: '#000'
+              }}
             />
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="cost" className="text-black font-bold text-lg">Cost ($)</Label>
-            <Input
+          <div style={{ marginBottom: '24px' }}>
+            <label htmlFor="cost" style={{ display: 'block', color: '#000', fontWeight: 'bold', fontSize: '18px', marginBottom: '8px' }}>
+              Cost ($)
+            </label>
+            <input
               id="cost"
               type="number"
               placeholder="e.g., 85.50"
               value={formData.cost}
               onChange={(e) => setFormData({ ...formData, cost: e.target.value })}
               disabled={isLoading}
+              style={{
+                width: '100%',
+                padding: '12px',
+                fontSize: '16px',
+                border: '2px solid #ccc',
+                borderRadius: '6px',
+                boxSizing: 'border-box',
+                backgroundColor: '#fff',
+                color: '#000'
+              }}
             />
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="socialShape" className="text-black font-bold text-lg">Social Setting</Label>
+          <div style={{ marginBottom: '24px' }}>
+            <label htmlFor="socialShape" style={{ display: 'block', color: '#000', fontWeight: 'bold', fontSize: '18px', marginBottom: '8px' }}>
+              Social Setting
+            </label>
             <select
               id="socialShape"
-              className="w-full px-3 py-3 border-2 border-gray-300 rounded-md bg-white text-black text-base"
               value={formData.socialShape}
               onChange={(e) => setFormData({ ...formData, socialShape: e.target.value })}
               disabled={isLoading}
+              style={{
+                width: '100%',
+                padding: '12px',
+                fontSize: '16px',
+                border: '2px solid #ccc',
+                borderRadius: '6px',
+                boxSizing: 'border-box',
+                backgroundColor: '#fff',
+                color: '#000'
+              }}
             >
               <option value="solo">Solo</option>
               <option value="pair">Pair</option>
@@ -121,31 +180,106 @@ export default function NewExperiencePage() {
             </select>
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="startTime" className="text-black font-bold text-lg">When</Label>
-            <Input
+          <div style={{ marginBottom: '24px' }}>
+            <label htmlFor="startTime" style={{ display: 'block', color: '#000', fontWeight: 'bold', fontSize: '18px', marginBottom: '8px' }}>
+              When
+            </label>
+            <input
               id="startTime"
               type="datetime-local"
               value={formData.startTime}
               onChange={(e) => setFormData({ ...formData, startTime: e.target.value })}
               disabled={isLoading}
+              style={{
+                width: '100%',
+                padding: '12px',
+                fontSize: '16px',
+                border: '2px solid #ccc',
+                borderRadius: '6px',
+                boxSizing: 'border-box',
+                backgroundColor: '#fff',
+                color: '#000'
+              }}
             />
           </div>
 
           {error && (
-            <div className="bg-red-100 border-2 border-red-600 text-red-800 p-3 rounded font-semibold">
+            <div style={{
+              backgroundColor: '#fee2e2',
+              border: '2px solid #dc2626',
+              color: '#991b1b',
+              padding: '12px',
+              borderRadius: '6px',
+              fontWeight: 'bold',
+              marginBottom: '24px'
+            }}>
               {error}
             </div>
           )}
 
-          <div className="pt-4 border-t border-gray-300">
+          <div style={{ display: 'flex', gap: '12px' }}>
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 disabled:from-gray-400 disabled:to-gray-500 text-white font-bold py-4 px-6 rounded-lg text-lg shadow-lg transition"
+              style={{
+                flex: 1,
+                backgroundImage: isLoading ? 'linear-gradient(to right, #9ca3af, #9ca3af)' : 'linear-gradient(to right, rgb(37, 99, 235), rgb(29, 78, 216))',
+                color: 'white',
+                fontWeight: 'bold',
+                padding: '16px',
+                fontSize: '18px',
+                border: 'none',
+                borderRadius: '8px',
+                cursor: isLoading ? 'not-allowed' : 'pointer',
+                boxShadow: '0 10px 15px rgba(0, 0, 0, 0.1)',
+                transition: 'all 0.2s',
+                opacity: isLoading ? 0.7 : 1
+              }}
+              onMouseEnter={(e) => {
+                if (!isLoading) {
+                  (e.target as HTMLButtonElement).style.backgroundImage = 'linear-gradient(to right, rgb(29, 78, 216), rgb(25, 55, 178))';
+                }
+              }}
+              onMouseLeave={(e) => {
+                if (!isLoading) {
+                  (e.target as HTMLButtonElement).style.backgroundImage = 'linear-gradient(to right, rgb(37, 99, 235), rgb(29, 78, 216))';
+                }
+              }}
             >
               {isLoading ? '⏳ Creating...' : '✨ Create & Score'}
             </button>
+            <a href="/" style={{ flex: 1, textDecoration: 'none' }}>
+              <button
+                type="button"
+                disabled={isLoading}
+                style={{
+                  width: '100%',
+                  backgroundColor: '#6b7280',
+                  color: 'white',
+                  fontWeight: 'bold',
+                  padding: '16px',
+                  fontSize: '18px',
+                  border: 'none',
+                  borderRadius: '8px',
+                  cursor: isLoading ? 'not-allowed' : 'pointer',
+                  boxShadow: '0 10px 15px rgba(0, 0, 0, 0.1)',
+                  transition: 'all 0.2s',
+                  opacity: isLoading ? 0.7 : 1
+                }}
+                onMouseEnter={(e) => {
+                  if (!isLoading) {
+                    (e.currentTarget.style.backgroundColor = '#4b5563');
+                  }
+                }}
+                onMouseLeave={(e) => {
+                  if (!isLoading) {
+                    (e.currentTarget.style.backgroundColor = '#6b7280');
+                  }
+                }}
+              >
+                Cancel
+              </button>
+            </a>
           </div>
         </form>
       </div>
