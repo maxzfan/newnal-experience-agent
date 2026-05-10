@@ -20,7 +20,11 @@ interface TraceMessageRendererProps {
 export function TraceMessageRenderer({ message, index }: TraceMessageRendererProps) {
   // Get tool invocations from the message (useChat injects these)
   const toolInvocations = (message as any).toolInvocations || [];
-  const hasContent = message.content && message.content.trim().length > 0;
+
+  // Extract text content from parts
+  const textParts = (message.parts || []).filter((part: any) => part.type === 'text');
+  const textContent = textParts.map((part: any) => part.text).join(' ');
+  const hasContent = textContent.trim().length > 0;
 
   // Skip empty assistant messages that only have tool invocations
   if (!hasContent && toolInvocations.length === 0) {
@@ -44,7 +48,7 @@ export function TraceMessageRenderer({ message, index }: TraceMessageRendererPro
             transition={{ duration: 0.3 }}
             className="text-sm text-slate-700 italic"
           >
-            {message.content}
+            {textContent}
           </motion.div>
         )}
 

@@ -46,9 +46,9 @@ export function RateTrace({ experienceId, runId }: RateTraceProps) {
     }
   }, [sendMessage]);
 
-  // Monitor when scoring completes (status becomes idle after streaming)
+  // Monitor when scoring completes (status becomes ready after streaming)
   useEffect(() => {
-    if (status === 'idle' && messages.length > 0) {
+    if (status === 'ready' && messages.length > 0) {
       // Check if we have a tool invocation for submit_final_score
       let hasSubmittedScore = false;
 

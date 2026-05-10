@@ -8,6 +8,7 @@
  * 4. If run is PENDING/STREAMING: embeds <RateTrace /> for live streaming
  */
 
+import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { getCurrentDid } from '@/lib/auth';
 import { getExperienceById, getLatestRunForExperience, getTraceEventsForRun } from '@/db/queries';
@@ -17,6 +18,7 @@ import { Button } from '@/components/ui/button';
 import { RateTrace } from '@/components/rate-trace';
 import { TraceEventRenderer } from '@/components/trace-event-renderer';
 import { SubscoresGrid } from '@/components/subscores-grid';
+import { ShareButtonWrapper } from '@/components/share-button-wrapper';
 
 interface ExperiencePageProps {
   params: Promise<{ id: string }>;
@@ -68,9 +70,9 @@ export default async function ExperiencePage({
         <div className="mb-6">
           {/* Breadcrumb / Back button */}
           <div className="mb-4">
-            <a href="/" className="text-sm text-slate-600 hover:text-slate-900 underline">
+            <Link href="/" className="text-sm text-slate-600 hover:text-slate-900 underline">
               ← Back
-            </a>
+            </Link>
           </div>
 
           {/* Title and Category */}
@@ -151,11 +153,9 @@ export default async function ExperiencePage({
           <Card className="p-6 bg-white">
             <h2 className="text-xl font-semibold text-slate-900 mb-4">Scoring Reasoning</h2>
             <div className="space-y-3">
-              {traceEvents
-                .sort((a, b) => a.stepIndex - b.stepIndex)
-                .map((event) => (
-                  <TraceEventRenderer key={event.id} event={event} />
-                ))}
+              {traceEvents.map((event) => (
+                <TraceEventRenderer key={event.id} event={event} />
+              ))}
             </div>
           </Card>
         ) : run.status === 'pending' || run.status === 'streaming' ? (
@@ -166,9 +166,16 @@ export default async function ExperiencePage({
 
         {/* Share Button */}
         <div className="mt-6 flex justify-center">
-          <Button disabled className="px-6">
-            Share via Newnal
-          </Button>
+          {run.status === 'complete' && run.rationale ? (
+            <ShareButtonWrapper
+              experienceName={experience.name}
+              rationale={run.rationale}
+            />
+          ) : (
+            <Button disabled className="px-6">
+              Share via Newnal
+            </Button>
+          )}
         </div>
       </div>
     </div>

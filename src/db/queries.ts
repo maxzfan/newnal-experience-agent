@@ -1,4 +1,4 @@
-import { eq, desc, and } from 'drizzle-orm';
+import { eq, desc, asc, and } from 'drizzle-orm';
 import { db } from './index';
 import { experiences, scoringRuns, traceEvents, insightsCache } from './schema';
 
@@ -146,14 +146,14 @@ export async function createScoringRun(experienceId: string) {
 }
 
 /**
- * Get all trace events for a run
+ * Get all trace events for a run, ordered by step index ascending
  */
 export async function getTraceEventsForRun(runId: number) {
   return db
     .select()
     .from(traceEvents)
     .where(eq(traceEvents.runId, runId))
-    .orderBy(desc(traceEvents.stepIndex));
+    .orderBy(asc(traceEvents.stepIndex));
 }
 
 /**
