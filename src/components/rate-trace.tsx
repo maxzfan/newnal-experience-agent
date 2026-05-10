@@ -51,6 +51,8 @@ const SUBSCORE_LABELS: Record<keyof Subscores, { label: string; description: str
   },
 };
 
+const SUBSCORE_KEYS = Object.keys(SUBSCORE_LABELS) as Array<keyof Subscores>;
+
 export function RateTrace({ experienceId, runId }: RateTraceProps) {
   const router = useRouter();
   const [status, setStatus] = useState<'scoring' | 'complete' | 'error'>('scoring');
@@ -58,6 +60,15 @@ export function RateTrace({ experienceId, runId }: RateTraceProps) {
   const [score, setScore] = useState<number | null>(null);
   const [subscores, setSubscores] = useState<Subscores | null>(null);
   const [rationale, setRationale] = useState<string | null>(null);
+  const [activeSubscore, setActiveSubscore] = useState(0);
+
+  useEffect(() => {
+    if (status !== 'scoring') return;
+    const interval = setInterval(() => {
+      setActiveSubscore((i) => (i + 1) % SUBSCORE_KEYS.length);
+    }, 500);
+    return () => clearInterval(interval);
+  }, [status]);
 
   useEffect(() => {
     const scoreExperience = async () => {
@@ -92,11 +103,17 @@ export function RateTrace({ experienceId, runId }: RateTraceProps) {
 
   if (status === 'error') {
     return (
-      <Card style={{ padding: '24px', backgroundColor: '#fee2e2', borderColor: '#fecaca' }}>
-        <div style={{ fontSize: '14px', fontWeight: '600', color: '#991b1b', marginBottom: '8px' }}>
+      <Card
+        style={{
+          padding: '24px',
+          background: 'rgba(255, 143, 177, 0.08)',
+          border: '1px solid var(--accent-rose)',
+        }}
+      >
+        <div style={{ fontSize: '14px', fontWeight: '600', color: 'var(--accent-rose)', marginBottom: '8px' }}>
           Error during scoring
         </div>
-        <div style={{ fontSize: '13px', color: '#dc2626', marginBottom: '16px' }}>
+        <div style={{ fontSize: '13px', color: 'var(--accent-rose)', marginBottom: '16px', opacity: 0.8 }}>
           {error}
         </div>
         <Button onClick={() => router.refresh()}>Retry</Button>
@@ -105,83 +122,152 @@ export function RateTrace({ experienceId, runId }: RateTraceProps) {
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-      {/* Main Score Card */}
-      <Card style={{ padding: '24px', backgroundColor: '#fff' }}>
-        <h2 style={{ fontSize: '20px', fontWeight: '600', color: '#111827', marginBottom: '16px' }}>
-          {status === 'complete' ? 'Scoring Complete' : 'Scoring in Progress...'}
-        </h2>
+    <>
+      <style>{`
+        @keyframes omni-pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(0.85); } }
+        @keyframes omni-shimmer { 0% { background-position: -200% center; } 100% { background-position: 200% center; } }
+      `}</style>
+      <Card
+        style={{
+          padding: '24px',
+          background: 'var(--bg-glass)',
+          border: '1px solid var(--border-subtle)',
+          boxShadow: '0 16px 40px -20px rgba(0,0,0,0.7)',
+        }}
+      >
+        <div style={{ marginBottom: '20px' }}>
+          <h2
+            style={{
+              fontSize: '18px',
+              fontWeight: 600,
+              color: 'var(--text-primary)',
+              fontFamily: 'var(--font-syne), ui-serif, Georgia, serif',
+              marginBottom: '4px',
+            }}
+          >
+            {status === 'complete' ? 'Scoring complete' : 'Analyzing…'}
+          </h2>
+          <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
+            {status === 'complete'
+              ? 'Your experience has been scored across 7 dimensions.'
+              : 'Omni is evaluating each dimension of your experience.'}
+          </p>
+        </div>
 
-        {score !== null && (
-          <div style={{ marginBottom: '16px', padding: '20px', backgroundColor: '#f0f9ff', borderRadius: '8px', borderLeft: '4px solid #2563eb' }}>
-            <div style={{ fontSize: '36px', fontWeight: 'bold', color: '#2563eb' }}>
-              {score.toFixed(1)}/10
-            </div>
-            <div style={{ fontSize: '13px', color: '#666', marginTop: '4px' }}>
-              Your personalized score
-            </div>
+        {/* Subcategory list */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+          {SUBSCORE_KEYS.map((key, i) => {
+            const info = SUBSCORE_LABELS[key];
+            const isActive = status === 'scoring' && i === activeSubscore;
+            const isDone = status === 'complete' || (status === 'scoring' && i < activeSubscore);
+            const subscore = subscores?.[key];
+
+            return (
+              <div
+                key={key}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '12px',
+                  padding: '10px 12px',
+                  borderRadius: '10px',
+                  border: `1px solid ${isActive ? 'rgba(165,133,255,0.4)' : 'var(--border-subtle)'}`,
+                  background: isActive
+                    ? 'rgba(165,133,255,0.10)'
+                    : isDone
+                    ? 'rgba(165,133,255,0.04)'
+                    : 'rgba(255,255,255,0.02)',
+                  transition: 'all 0.35s ease',
+                  boxShadow: isActive ? '0 0 16px rgba(165,133,255,0.15)' : 'none',
+                }}
+              >
+                {/* Indicator dot */}
+                <div style={{ flexShrink: 0, width: 8, height: 8, borderRadius: '50%',
+                  background: isActive
+                    ? 'var(--accent-purple)'
+                    : isDone
+                    ? 'rgba(165,133,255,0.5)'
+                    : 'var(--border-subtle)',
+                  animation: isActive ? 'omni-pulse 0.9s ease-in-out infinite' : 'none',
+                }} />
+
+                {/* Label */}
+                <span style={{
+                  fontSize: '13px',
+                  fontWeight: isActive ? 600 : 400,
+                  color: isActive ? 'var(--text-primary)' : isDone ? 'var(--text-muted)' : 'var(--text-subtle)',
+                  flex: 1,
+                  transition: 'color 0.3s',
+                }}>
+                  {info.label}
+                </span>
+
+                {/* Score (when complete) or shimmer (when active) */}
+                {subscore !== undefined ? (
+                  <span style={{
+                    fontSize: '13px',
+                    fontWeight: 700,
+                    color: subscore >= 7
+                      ? 'var(--accent-amber)'
+                      : subscore >= 5
+                      ? 'var(--accent-blue)'
+                      : 'var(--accent-rose)',
+                  }}>
+                    {subscore.toFixed(1)}
+                  </span>
+                ) : isActive ? (
+                  <div style={{
+                    width: 32,
+                    height: 8,
+                    borderRadius: 4,
+                    background: 'linear-gradient(90deg, rgba(165,133,255,0.2) 0%, rgba(165,133,255,0.6) 50%, rgba(165,133,255,0.2) 100%)',
+                    backgroundSize: '200% auto',
+                    animation: 'omni-shimmer 1.2s linear infinite',
+                  }} />
+                ) : null}
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Score display on complete */}
+        {score !== null && status === 'complete' && (
+          <div
+            style={{
+              marginTop: '20px',
+              paddingTop: '16px',
+              borderTop: '1px solid var(--border-subtle)',
+              display: 'flex',
+              alignItems: 'baseline',
+              gap: '8px',
+            }}
+          >
+            <span style={{
+              fontSize: '42px',
+              fontWeight: 700,
+              background: 'linear-gradient(135deg, var(--accent-amber) 0%, var(--accent-purple) 100%)',
+              WebkitBackgroundClip: 'text',
+              WebkitTextFillColor: 'transparent',
+              backgroundClip: 'text',
+            }}>
+              {score.toFixed(1)}
+            </span>
+            <span style={{ fontSize: '14px', color: 'var(--text-muted)' }}>/ 10</span>
           </div>
         )}
 
         {rationale && (
-          <div style={{ fontSize: '14px', color: '#374151', fontStyle: 'italic', lineHeight: '1.6', paddingTop: '8px', borderTop: '1px solid #e5e7eb' }}>
+          <p style={{
+            marginTop: '12px',
+            fontSize: '13px',
+            fontStyle: 'italic',
+            color: 'var(--text-muted)',
+            lineHeight: 1.6,
+          }}>
             {rationale}
-          </div>
-        )}
-
-        {status === 'scoring' && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '16px' }}>
-            <div style={{ display: 'flex', gap: '4px' }}>
-              {[0, 1, 2].map(i => (
-                <div key={i} style={{
-                  width: '8px',
-                  height: '8px',
-                  backgroundColor: '#2563eb',
-                  borderRadius: '50%',
-                  animation: `pulse 0.6s infinite ${i * 0.2}s`,
-                }} />
-              ))}
-            </div>
-            <span style={{ fontSize: '14px', color: '#6b7280' }}>Analyzing...</span>
-            <style>{`@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }`}</style>
-          </div>
+          </p>
         )}
       </Card>
-
-      {/* Subscores Grid */}
-      {subscores && (
-        <Card style={{ padding: '24px', backgroundColor: '#fff' }}>
-          <h3 style={{ fontSize: '18px', fontWeight: '600', color: '#111827', marginBottom: '16px' }}>
-            Breakdown (7 Dimensions)
-          </h3>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px' }}>
-            {(Object.keys(subscores) as Array<keyof Subscores>).map(key => {
-              const info = SUBSCORE_LABELS[key];
-              const value = subscores[key];
-              const color = value >= 7 ? '#10b981' : value >= 5 ? '#f59e0b' : '#ef4444';
-
-              return (
-                <div key={key} style={{
-                  padding: '12px',
-                  backgroundColor: '#f9fafb',
-                  borderRadius: '6px',
-                  border: `1px solid #e5e7eb`,
-                }}>
-                  <div style={{ fontSize: '13px', fontWeight: '600', color: '#111827', marginBottom: '4px' }}>
-                    {info.label}
-                  </div>
-                  <div style={{ fontSize: '20px', fontWeight: 'bold', color, marginBottom: '4px' }}>
-                    {value.toFixed(1)}
-                  </div>
-                  <div style={{ fontSize: '12px', color: '#6b7280', lineHeight: '1.4' }}>
-                    {info.description}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </Card>
-      )}
-    </div>
+    </>
   );
 }

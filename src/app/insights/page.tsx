@@ -8,7 +8,7 @@ import { generateText } from 'ai';
 import { llm } from '@/lib/llm';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { BottomTabBar } from '@/components/bottom-tab-bar';
+import { ExperienceGraphPreview } from '@/components/experience-graph-preview';
 import Link from 'next/link';
 
 interface GroupedData {
@@ -236,13 +236,12 @@ export default async function InsightsPage() {
 
   if (!did) {
     return (
-      <div className="relative flex flex-col min-h-screen pb-28">
+      <div className="relative flex flex-col min-h-full pb-28">
         <div className="flex-1 flex flex-col items-center justify-center p-4">
           <p style={{ color: 'var(--text-muted)' }}>
             Please sign in to view insights
           </p>
         </div>
-        <BottomTabBar />
       </div>
     );
   }
@@ -253,11 +252,14 @@ export default async function InsightsPage() {
   // If no completed experiences, show empty state
   if (experiencesWithScores.length === 0) {
     return (
-      <div className="relative flex flex-col min-h-screen pb-28">
+      <div className="relative flex flex-col min-h-full pb-28">
         <GraphHeader />
-        <div className="flex-1 flex flex-col items-center justify-center p-4">
+        <div className="px-4">
+          <ExperienceGraphPreview />
+        </div>
+        <div className="flex flex-col items-center px-4 pt-4 pb-4 gap-4">
           <p
-            className="mb-6 text-sm"
+            className="text-sm text-center"
             style={{ color: 'var(--text-muted)' }}
           >
             Log 3+ experiences to start seeing patterns
@@ -275,7 +277,6 @@ export default async function InsightsPage() {
             Create your first experience
           </Link>
         </div>
-        <BottomTabBar />
       </div>
     );
   }
@@ -313,17 +314,19 @@ export default async function InsightsPage() {
   // If no interesting groups found, show empty state
   if (topInterestingGroups.length === 0) {
     return (
-      <div className="relative flex flex-col min-h-screen pb-28">
+      <div className="relative flex flex-col min-h-full pb-28">
         <GraphHeader />
-        <div className="flex-1 flex flex-col items-center justify-center p-4">
+        <div className="px-4">
+          <ExperienceGraphPreview />
+        </div>
+        <div className="flex items-center justify-center px-4 pt-4">
           <p
-            className="text-sm"
+            className="text-sm text-center"
             style={{ color: 'var(--text-muted)' }}
           >
             Log 3+ experiences in a category to start seeing patterns
           </p>
         </div>
-        <BottomTabBar />
       </div>
     );
   }
@@ -337,8 +340,12 @@ export default async function InsightsPage() {
   );
 
   return (
-    <div className="relative flex flex-col min-h-screen pb-28">
+    <div className="relative flex flex-col min-h-full pb-28">
       <GraphHeader />
+
+      <div className="px-4 pb-2">
+        <ExperienceGraphPreview />
+      </div>
 
       <div className="flex-1 px-4 pb-4">
         <div className="space-y-3">
@@ -388,7 +395,6 @@ export default async function InsightsPage() {
         </div>
       </div>
 
-      <BottomTabBar />
     </div>
   );
 }

@@ -2,10 +2,10 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, Network, Bell, User, type LucideIcon } from 'lucide-react';
+import { Home, Network, Bell, type LucideIcon } from 'lucide-react';
 
 interface TabConfig {
-  key: 'home' | 'graph' | 'notifications' | 'profile';
+  key: 'home' | 'graph' | 'notifications';
   label: string;
   href: string;
   icon: LucideIcon;
@@ -19,19 +19,15 @@ const TABS: TabConfig[] = [
   {
     key: 'notifications',
     label: 'Notifications',
-    href: '#',
+    href: '/notifications',
     icon: Bell,
-    disabled: true,
     showDot: true,
   },
-  { key: 'profile', label: 'Profile', href: '/profile', icon: User },
 ];
 
 function activeKey(pathname: string): TabConfig['key'] {
   if (pathname.startsWith('/insights')) return 'graph';
-  if (pathname.startsWith('/profile')) return 'profile';
-  // Home tab covers everything else (including /experiences/*) so the
-  // active highlight has a sensible fallback on detail/create pages.
+  if (pathname.startsWith('/notifications')) return 'notifications';
   return 'home';
 }
 
@@ -41,7 +37,7 @@ export function BottomTabBar() {
 
   return (
     <nav
-      className="absolute bottom-0 left-0 right-0 z-30"
+      className="z-30 flex-shrink-0"
       style={{
         background: 'rgba(7, 5, 15, 0.85)',
         backdropFilter: 'blur(16px)',

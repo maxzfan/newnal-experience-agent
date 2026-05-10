@@ -5,7 +5,6 @@ import { getCurrentDid } from '@/lib/auth';
 import { listExperiencesWithLatestScore } from '@/db/queries';
 import { ExperienceCard } from '@/components/experience-card';
 import { OmniHeader } from '@/components/omni-header';
-import { BottomTabBar } from '@/components/bottom-tab-bar';
 import { RateLatestExperienceCard } from '@/components/rate-latest-experience-card';
 import { RecommendedTonightCard } from '@/components/recommended-tonight-card';
 import { blendedComposite } from '@/lib/scoring/composite';
@@ -25,10 +24,10 @@ export default async function FeedPage() {
   }
 
   const experiences = await listExperiencesWithLatestScore(did);
-  const [latest, ...rest] = experiences;
+  const [latest] = experiences;
 
   return (
-    <div className="relative flex flex-col min-h-screen pb-28" style={{ background: 'var(--bg-base)' }}>
+    <div className="relative flex flex-col min-h-full pb-4" style={{ background: 'var(--bg-base)' }}>
       <OmniHeader />
 
       <div className="flex-1 px-4 pb-4 space-y-4">
@@ -44,10 +43,10 @@ export default async function FeedPage() {
           <EmptyHero />
         )}
 
-        {rest.length > 0 && (
+        {experiences.length > 0 && (
           <div className="space-y-3 pt-1">
             <SectionLabel>Your experiences</SectionLabel>
-            {rest.map(({ experience, latestRun }) => {
+            {experiences.map(({ experience, latestRun }) => {
               const userEnj =
                 typeof experience.metadata?.userEnjoyment === 'number'
                   ? experience.metadata.userEnjoyment
@@ -66,6 +65,7 @@ export default async function FeedPage() {
                   )}
                   topSubscores={formatTopSubscores(latestRun)}
                   userEnjoyment={userEnj}
+                  imageUrl={typeof experience.metadata?.imageUrl === 'string' ? experience.metadata.imageUrl : undefined}
                 />
               );
             })}
@@ -76,7 +76,6 @@ export default async function FeedPage() {
       </div>
 
       <FloatingAddButton />
-      <BottomTabBar />
     </div>
   );
 }
@@ -122,24 +121,24 @@ function EmptyHero() {
 
 function FloatingAddButton() {
   return (
-    <Link
-      href="/experiences/new"
-      aria-label="New experience"
-      className="absolute z-40 flex items-center justify-center rounded-full"
-      style={{
-        bottom: 96,
-        right: 20,
-        width: 52,
-        height: 52,
-        background:
-          'linear-gradient(135deg, var(--accent-amber) 0%, var(--accent-purple) 100%)',
-        color: '#0c0820',
-        boxShadow:
-          '0 0 24px rgba(245, 168, 107, 0.55), 0 8px 16px rgba(0, 0, 0, 0.5)',
-      }}
-    >
-      <Plus size={22} strokeWidth={2.5} />
-    </Link>
+    <div className="sticky bottom-5 z-40 flex justify-end pr-5 pointer-events-none">
+      <Link
+        href="/experiences/new"
+        aria-label="New experience"
+        className="pointer-events-auto flex items-center justify-center rounded-full"
+        style={{
+          width: 52,
+          height: 52,
+          background:
+            'linear-gradient(135deg, var(--accent-amber) 0%, var(--accent-purple) 100%)',
+          color: '#0c0820',
+          boxShadow:
+            '0 0 24px rgba(245, 168, 107, 0.55), 0 8px 16px rgba(0, 0, 0, 0.5)',
+        }}
+      >
+        <Plus size={22} strokeWidth={2.5} />
+      </Link>
+    </div>
   );
 }
 

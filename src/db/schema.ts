@@ -18,7 +18,7 @@ export const experiences = sqliteTable('experiences', {
   metadata: text('metadata', { mode: 'json' }).$type<Record<string, any>>(),
   createdAt: integer('created_at', { mode: 'timestamp' })
     .notNull()
-    .default(sql`CURRENT_TIMESTAMP`),
+    .default(sql`(unixepoch('now'))`),
 });
 
 // Scoring runs table: stores scoring results for each experience
@@ -39,7 +39,7 @@ export const scoringRuns = sqliteTable(
     errorMessage: text('error_message'),
     startedAt: integer('started_at', { mode: 'timestamp' })
       .notNull()
-      .default(sql`CURRENT_TIMESTAMP`),
+      .default(sql`(unixepoch('now'))`),
     completedAt: integer('completed_at', { mode: 'timestamp' }),
   },
   (table) => [
@@ -66,7 +66,7 @@ export const traceEvents = sqliteTable(
     text: text('text'),
     emittedAt: integer('emitted_at', { mode: 'timestamp' })
       .notNull()
-      .default(sql`CURRENT_TIMESTAMP`),
+      .default(sql`(unixepoch('now'))`),
   },
   (table) => [
     foreignKey({
@@ -85,5 +85,5 @@ export const insightsCache = sqliteTable('insights_cache', {
   insight: text('insight').notNull(), // Generated insight text
   createdAt: integer('created_at', { mode: 'timestamp' })
     .notNull()
-    .default(sql`CURRENT_TIMESTAMP`),
+    .default(sql`(unixepoch('now'))`),
 });

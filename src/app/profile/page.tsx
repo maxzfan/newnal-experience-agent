@@ -1,9 +1,8 @@
 import { OmniHeader } from '@/components/omni-header';
-import { BottomTabBar } from '@/components/bottom-tab-bar';
 
 export default async function ProfilePage() {
   return (
-    <div className="relative flex flex-col min-h-screen pb-28">
+    <div className="relative flex flex-col min-h-full pb-28">
       <OmniHeader />
 
       <div className="flex-1 px-4">
@@ -25,7 +24,6 @@ export default async function ProfilePage() {
         </div>
       </div>
 
-      <BottomTabBar />
     </div>
   );
 }
