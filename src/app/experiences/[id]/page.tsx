@@ -13,7 +13,6 @@ import { notFound, redirect } from 'next/navigation';
 import { getCurrentDid } from '@/lib/auth';
 import { getExperienceById, getLatestRunForExperience, getTraceEventsForRun } from '@/db/queries';
 import { Card } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import { RateTrace } from '@/components/rate-trace';
 import { TraceEventRenderer } from '@/components/trace-event-renderer';
 import { SubscoresGrid } from '@/components/subscores-grid';
@@ -76,13 +75,17 @@ export default async function ExperiencePage({
   const traceEvents = run.status === 'complete' ? await getTraceEventsForRun(run.id) : [];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 p-4">
+    <div className="min-h-screen p-4" style={{ color: 'var(--text-primary)' }}>
       <div className="max-w-2xl mx-auto">
         {/* Header Section */}
         <div className="mb-6">
           {/* Breadcrumb / Back button + Share */}
           <div className="mb-4 flex items-center justify-between">
-            <Link href="/" className="text-sm text-slate-600 hover:text-slate-900 underline">
+            <Link
+              href="/"
+              className="text-sm"
+              style={{ color: 'var(--text-muted)' }}
+            >
               ← Back
             </Link>
             {run.status === 'complete' && run.rationale && (
@@ -94,15 +97,42 @@ export default async function ExperiencePage({
           </div>
 
           {/* Title and Category */}
-          <h1 className="text-3xl font-bold text-slate-900 mb-2">{experience.name}</h1>
-          <div className="flex items-center gap-3 mb-4">
-            <Badge variant="outline">{experience.category}</Badge>
+          <h1
+            className="text-3xl mb-2"
+            style={{
+              color: 'var(--text-primary)',
+              fontFamily: 'var(--font-syne), ui-serif, Georgia, serif',
+              fontWeight: 500,
+              letterSpacing: '-0.01em',
+            }}
+          >
+            {experience.name}
+          </h1>
+          <div className="flex items-center gap-2 mb-4 flex-wrap">
+            <span
+              className="text-xs px-2.5 py-0.5 rounded-full"
+              style={{
+                background: 'rgba(107, 168, 255, 0.12)',
+                color: 'var(--accent-blue)',
+                border: '1px solid rgba(107, 168, 255, 0.25)',
+              }}
+            >
+              {experience.category}
+            </span>
             {experience.tags && experience.tags.length > 0 && (
-              <div className="flex gap-2 flex-wrap">
+              <div className="flex gap-1.5 flex-wrap">
                 {experience.tags.slice(0, 3).map((tag) => (
-                  <Badge key={tag} variant="secondary" className="text-xs">
+                  <span
+                    key={tag}
+                    className="text-xs px-2 py-0.5 rounded-full"
+                    style={{
+                      background: 'rgba(165, 133, 255, 0.10)',
+                      border: '1px solid var(--border-subtle)',
+                      color: 'var(--text-muted)',
+                    }}
+                  >
                     {tag}
-                  </Badge>
+                  </span>
                 ))}
               </div>
             )}
@@ -110,7 +140,10 @@ export default async function ExperiencePage({
 
           {/* Metadata */}
           {experience.metadata && Object.keys(experience.metadata).length > 0 && (
-            <div className="text-sm text-slate-600 space-y-1">
+            <div
+              className="text-sm space-y-1"
+              style={{ color: 'var(--text-muted)' }}
+            >
               {experience.metadata.cost && (
                 <div>Cost: ${experience.metadata.cost}</div>
               )}
@@ -126,33 +159,73 @@ export default async function ExperiencePage({
 
         {/* Score Hero Section */}
         {run.status === 'complete' && run.forYouScore !== null && (
-          <Card className="mb-6 p-6 bg-white shadow-lg">
+          <Card
+            className="mb-6 p-6"
+            style={{
+              background: 'var(--bg-glass)',
+              border: '1px solid var(--border-subtle)',
+              boxShadow: '0 16px 40px -20px rgba(0, 0, 0, 0.7)',
+            }}
+          >
             <div className="flex justify-center gap-8 items-center mb-6">
               {/* For You Score */}
               <div className="text-center">
-                <div className="text-6xl font-bold text-blue-600 mb-2">
+                <div
+                  className="text-6xl font-bold mb-2"
+                  style={{
+                    background:
+                      'linear-gradient(135deg, var(--accent-amber) 0%, var(--accent-purple) 100%)',
+                    WebkitBackgroundClip: 'text',
+                    WebkitTextFillColor: 'transparent',
+                    backgroundClip: 'text',
+                  }}
+                >
                   {run.forYouScore.toFixed(1)}
                 </div>
-                <div className="text-sm font-medium text-slate-600">For You</div>
+                <div
+                  className="text-xs uppercase tracking-wider font-semibold"
+                  style={{ color: 'var(--text-muted)' }}
+                >
+                  For You
+                </div>
               </div>
 
               {/* Crowd Score */}
               {run.crowdScore !== null && (
                 <>
-                  <div className="h-16 w-px bg-slate-200" />
+                  <div
+                    className="h-16 w-px"
+                    style={{ background: 'var(--border-subtle)' }}
+                  />
                   <div className="text-center">
-                    <div className="text-3xl font-bold text-slate-600">
+                    <div
+                      className="text-3xl font-bold"
+                      style={{ color: 'var(--text-muted)' }}
+                    >
                       {run.crowdScore.toFixed(1)}
                     </div>
-                    <div className="text-sm font-medium text-slate-600">Crowd</div>
+                    <div
+                      className="text-xs uppercase tracking-wider font-semibold"
+                      style={{ color: 'var(--text-subtle)' }}
+                    >
+                      Crowd
+                    </div>
                   </div>
                 </>
               )}
             </div>
 
             {/* Friends' Ratings */}
-            <div className="border-t pt-4 pb-2">
-              <div className="text-xs font-medium text-slate-500 uppercase tracking-wide mb-3">Friends</div>
+            <div
+              className="pt-4 pb-2"
+              style={{ borderTop: '1px solid var(--border-subtle)' }}
+            >
+              <div
+                className="text-xs font-semibold uppercase tracking-wide mb-3"
+                style={{ color: 'var(--accent-amber)' }}
+              >
+                Friends
+              </div>
               <div className="flex justify-around">
                 {[
                   { name: 'Sarah', score: 8.2 },
@@ -164,9 +237,19 @@ export default async function ExperiencePage({
                       className="w-12 h-12 rounded-full flex items-center justify-center font-semibold text-white"
                       style={friendScoreStyle(score)}
                     >
-                      <span className="text-base" style={{ textShadow: '0 1px 1px rgba(0,0,0,0.25)' }}>{score}</span>
+                      <span
+                        className="text-base"
+                        style={{ textShadow: '0 1px 1px rgba(0,0,0,0.25)' }}
+                      >
+                        {score}
+                      </span>
                     </div>
-                    <span className="text-xs text-slate-500">{name}</span>
+                    <span
+                      className="text-xs"
+                      style={{ color: 'var(--text-muted)' }}
+                    >
+                      {name}
+                    </span>
                   </div>
                 ))}
               </div>
@@ -174,8 +257,16 @@ export default async function ExperiencePage({
 
             {/* Rationale */}
             {run.rationale && (
-              <div className="border-t pt-4">
-                <p className="text-sm text-slate-700 italic">{run.rationale}</p>
+              <div
+                className="pt-4"
+                style={{ borderTop: '1px solid var(--border-subtle)' }}
+              >
+                <p
+                  className="text-sm italic"
+                  style={{ color: 'var(--text-muted)' }}
+                >
+                  {run.rationale}
+                </p>
               </div>
             )}
           </Card>
@@ -198,8 +289,19 @@ export default async function ExperiencePage({
 
         {/* Trace Section */}
         {run.status === 'complete' && traceEvents.length > 0 ? (
-          <Card className="p-6 bg-white">
-            <h2 className="text-xl font-semibold text-slate-900 mb-4">Scoring Reasoning</h2>
+          <Card
+            className="p-6"
+            style={{
+              background: 'var(--bg-glass)',
+              border: '1px solid var(--border-subtle)',
+            }}
+          >
+            <h2
+              className="text-lg font-semibold mb-4"
+              style={{ color: 'var(--text-primary)' }}
+            >
+              Scoring Reasoning
+            </h2>
             <div className="space-y-3">
               {traceEvents.map((event) => (
                 <TraceEventRenderer key={event.id} event={event} />

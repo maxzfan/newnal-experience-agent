@@ -1,8 +1,13 @@
 import { redirect } from 'next/navigation';
+import Link from 'next/link';
+import { Plus } from 'lucide-react';
 import { getCurrentDid } from '@/lib/auth';
 import { listExperiencesWithLatestScore } from '@/db/queries';
 import { ExperienceCard } from '@/components/experience-card';
-import Link from 'next/link';
+import { OmniHeader } from '@/components/omni-header';
+import { BottomTabBar } from '@/components/bottom-tab-bar';
+import { RateLatestExperienceCard } from '@/components/rate-latest-experience-card';
+import { RecommendedTonightCard } from '@/components/recommended-tonight-card';
 
 interface Subscore {
   name: string;
@@ -10,128 +15,184 @@ interface Subscore {
   magnitude: number;
 }
 
+const DEFAULT_USER_ENJOYMENT = 5.0;
+
 export default async function FeedPage() {
   const did = await getCurrentDid();
-
-  // Redirect to sign-in if not authenticated
   if (!did) {
     redirect('/sign-in');
   }
 
-  // Fetch all experiences with their latest scoring runs
   const experiences = await listExperiencesWithLatestScore(did);
+  const [latest, ...rest] = experiences;
 
   return (
-    <div className="flex flex-col min-h-screen pb-20">
-      {/* Header */}
-      <div className="sticky top-0 bg-white border-b z-10">
-        <div className="p-4 space-y-1">
-          <h1 className="text-2xl font-bold">LifeScore</h1>
-          <p className="text-sm text-gray-600">Experience scoring for your Personal AI</p>
-        </div>
-      </div>
+    <div className="relative flex flex-col min-h-screen pb-28" style={{ background: 'var(--bg-base)' }}>
+      <OmniHeader />
 
-      {/* Feed Content */}
-      <div className="flex-1 overflow-y-auto">
-        {experiences.length === 0 ? (
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '24px', minHeight: '384px', textAlign: 'center' }}>
-            <p style={{ color: '#666', marginBottom: '16px' }}>No experiences yet.</p>
-            <Link href="/experiences/new">
-              <button style={{
-                backgroundColor: 'rgb(37, 99, 235)',
-                color: 'white',
-                fontWeight: 'bold',
-                padding: '12px 24px',
-                border: 'none',
-                borderRadius: '8px',
-                fontSize: '16px',
-                cursor: 'pointer',
-                boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)'
-              }}>
-                Create your first experience
-              </button>
-            </Link>
-          </div>
+      <div className="flex-1 px-4 pb-4 space-y-4">
+        {latest ? (
+          <RateLatestExperienceCard
+            experienceId={latest.experience.id}
+            name={latest.experience.name}
+            formattedDate={formatDate(latest.experience.createdAt)}
+            locationLabel={deriveLocationLabel(latest.experience.metadata)}
+            initialEnjoyment={readUserEnjoyment(latest.experience.metadata)}
+          />
         ) : (
-          <div className="p-4 space-y-3">
-            {experiences.map(({ experience, latestRun }) => {
-              // Parse topSubscores - could be array of strings (subscore names) or structured objects
-              let formattedTopSubscores: Subscore[] = [];
+          <EmptyHero />
+        )}
 
-              if (latestRun?.topSubscores) {
-                const topSubscoresData = typeof latestRun.topSubscores === 'string'
-                  ? JSON.parse(latestRun.topSubscores)
-                  : latestRun.topSubscores;
-
-                if (Array.isArray(topSubscoresData) && topSubscoresData.length > 0) {
-                  const first = topSubscoresData[0];
-
-                  if (typeof first === 'string') {
-                    // topSubscores is array of names - look them up in subscores
-                    const subscores = latestRun?.subscores
-                      ? typeof latestRun.subscores === 'string'
-                        ? JSON.parse(latestRun.subscores)
-                        : latestRun.subscores
-                      : {};
-
-                    formattedTopSubscores = (topSubscoresData as string[]).map((name) => ({
-                      name,
-                      score: subscores[name] || 5.0,
-                      magnitude: Math.abs((subscores[name] || 5.0) - 5),
-                    }));
-                  } else {
-                    // topSubscores is already structured objects
-                    formattedTopSubscores = topSubscoresData as Subscore[];
-                  }
+        {rest.length > 0 && (
+          <div className="space-y-3 pt-1">
+            <SectionLabel>Your experiences</SectionLabel>
+            {rest.map(({ experience, latestRun }) => (
+              <ExperienceCard
+                key={experience.id}
+                id={experience.id}
+                name={experience.name}
+                category={experience.category}
+                createdAt={experience.createdAt}
+                status={latestRun?.status || null}
+                compositeScore={latestRun?.forYouScore || null}
+                topSubscores={formatTopSubscores(latestRun)}
+                userEnjoyment={
+                  typeof experience.metadata?.userEnjoyment === 'number'
+                    ? experience.metadata.userEnjoyment
+                    : undefined
                 }
-              }
-
-              return (
-                <ExperienceCard
-                  key={experience.id}
-                  id={experience.id}
-                  name={experience.name}
-                  category={experience.category}
-                  createdAt={experience.createdAt}
-                  status={latestRun?.status || null}
-                  compositeScore={latestRun?.forYouScore || null}
-                  topSubscores={formattedTopSubscores}
-                />
-              );
-            })}
+              />
+            ))}
           </div>
         )}
+
+        <RecommendedTonightCard />
       </div>
 
-      {/* Floating Add Button */}
-      <div style={{ position: 'fixed', bottom: '96px', right: '16px', zIndex: 20 }}>
-        <Link href="/experiences/new">
-          <button style={{
-            backgroundColor: 'rgb(37, 99, 235)',
-            color: 'white',
-            width: '56px',
-            height: '56px',
-            borderRadius: '50%',
-            border: 'none',
-            fontSize: '24px',
-            fontWeight: 'bold',
-            cursor: 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
-            transition: 'background-color 0.2s'
-          }}>
-            +
-          </button>
-        </Link>
-        <style>{`
-          a:hover button {
-            background-color: rgb(29, 78, 216);
-          }
-        `}</style>
-      </div>
-
+      <FloatingAddButton />
+      <BottomTabBar />
     </div>
   );
+}
+
+function SectionLabel({ children }: { children: React.ReactNode }) {
+  return (
+    <div
+      className="text-[10px] uppercase tracking-[0.18em] font-semibold pl-1"
+      style={{ color: 'var(--text-subtle)' }}
+    >
+      {children}
+    </div>
+  );
+}
+
+function EmptyHero() {
+  return (
+    <section
+      className="rounded-2xl p-6 text-center"
+      style={{
+        background: 'var(--bg-glass)',
+        border: '1px solid var(--border-subtle)',
+      }}
+    >
+      <p className="mb-4" style={{ color: 'var(--text-muted)' }}>
+        No experiences yet. Add your first to start scoring.
+      </p>
+      <Link
+        href="/experiences/new"
+        className="inline-block px-5 py-3 rounded-full font-semibold text-sm"
+        style={{
+          background:
+            'linear-gradient(135deg, var(--accent-amber) 0%, var(--accent-purple) 100%)',
+          color: '#0c0820',
+          boxShadow: '0 0 20px rgba(245, 168, 107, 0.45)',
+        }}
+      >
+        Create your first experience
+      </Link>
+    </section>
+  );
+}
+
+function FloatingAddButton() {
+  return (
+    <Link
+      href="/experiences/new"
+      aria-label="New experience"
+      className="absolute z-40 flex items-center justify-center rounded-full"
+      style={{
+        bottom: 96,
+        right: 20,
+        width: 52,
+        height: 52,
+        background:
+          'linear-gradient(135deg, var(--accent-amber) 0%, var(--accent-purple) 100%)',
+        color: '#0c0820',
+        boxShadow:
+          '0 0 24px rgba(245, 168, 107, 0.55), 0 8px 16px rgba(0, 0, 0, 0.5)',
+      }}
+    >
+      <Plus size={22} strokeWidth={2.5} />
+    </Link>
+  );
+}
+
+function formatDate(d: Date | string): string {
+  return new Date(d).toLocaleDateString('en-US', {
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric',
+  });
+}
+
+function readUserEnjoyment(
+  metadata: Record<string, any> | null | undefined
+): number {
+  const v = metadata?.userEnjoyment;
+  if (typeof v === 'number' && Number.isFinite(v)) {
+    return Math.max(0, Math.min(10, v));
+  }
+  return DEFAULT_USER_ENJOYMENT;
+}
+
+function deriveLocationLabel(
+  metadata: Record<string, any> | null | undefined
+): string | undefined {
+  const shape = metadata?.socialShape;
+  if (typeof shape !== 'string' || !shape) return undefined;
+  const labels: Record<string, string> = {
+    solo: 'Solo',
+    pair: 'With one other',
+    small_group: 'Small group',
+    large_group: 'Large group',
+  };
+  return labels[shape] ?? shape;
+}
+
+function formatTopSubscores(latestRun: any): Subscore[] {
+  if (!latestRun?.topSubscores) return [];
+
+  const topSubscoresData =
+    typeof latestRun.topSubscores === 'string'
+      ? JSON.parse(latestRun.topSubscores)
+      : latestRun.topSubscores;
+
+  if (!Array.isArray(topSubscoresData) || topSubscoresData.length === 0) {
+    return [];
+  }
+
+  const first = topSubscoresData[0];
+  if (typeof first === 'string') {
+    const subscores = latestRun?.subscores
+      ? typeof latestRun.subscores === 'string'
+        ? JSON.parse(latestRun.subscores)
+        : latestRun.subscores
+      : {};
+    return (topSubscoresData as string[]).map((name) => ({
+      name,
+      score: subscores[name] || 5.0,
+      magnitude: Math.abs((subscores[name] || 5.0) - 5),
+    }));
+  }
+  return topSubscoresData as Subscore[];
 }

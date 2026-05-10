@@ -4,6 +4,30 @@ import { useState } from 'react';
 import { createAndScoreExperience } from './actions';
 import { EnjoymentSlider } from '@/components/enjoyment-slider';
 
+const inputStyle: React.CSSProperties = {
+  width: '100%',
+  padding: '12px',
+  fontSize: '16px',
+  borderRadius: '10px',
+  boxSizing: 'border-box',
+  background: 'rgba(7, 5, 15, 0.55)',
+  border: '1px solid var(--border-subtle)',
+  color: 'var(--text-primary)',
+  outline: 'none',
+};
+
+const labelStyle: React.CSSProperties = {
+  display: 'block',
+  color: 'var(--text-primary)',
+  fontWeight: 600,
+  fontSize: '14px',
+  marginBottom: '6px',
+};
+
+const fieldGroupStyle: React.CSSProperties = {
+  marginBottom: '20px',
+};
+
 export default function NewExperiencePage() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -40,76 +64,90 @@ export default function NewExperiencePage() {
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', backgroundColor: '#fff' }}>
-      <div style={{
-        backgroundImage: 'linear-gradient(to right, rgb(37, 99, 235), rgb(29, 78, 216))',
-        color: 'white',
-        padding: '24px',
-        boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)'
-      }}>
-        <h1 style={{ fontSize: '32px', fontWeight: 'bold', margin: 0 }}>LifeScore</h1>
-        <p style={{ color: 'rgb(191, 219, 254)', marginTop: '8px' }}>Create a new experience</p>
+    <div className="flex flex-col min-h-screen">
+      <div className="px-5 pt-7 pb-4">
+        <a
+          href="/"
+          className="text-sm inline-block mb-3"
+          style={{ color: 'var(--text-muted)' }}
+        >
+          ← Back
+        </a>
+        <h1
+          className="text-3xl"
+          style={{
+            color: 'var(--text-primary)',
+            fontFamily: 'var(--font-syne), ui-serif, Georgia, serif',
+            fontWeight: 500,
+            letterSpacing: '-0.01em',
+          }}
+        >
+          New experience
+        </h1>
+        <p
+          className="text-sm mt-1"
+          style={{ color: 'var(--text-muted)' }}
+        >
+          Tell Omni what you did. We&rsquo;ll score it.
+        </p>
       </div>
 
-      <div style={{ flex: 1, overflowY: 'auto', padding: '24px' }}>
-        <form onSubmit={handleSubmit} style={{ maxWidth: '800px' }}>
-          <div style={{ marginBottom: '24px' }}>
-            <label style={{ display: 'block', color: '#000', fontWeight: 'bold', fontSize: '18px', marginBottom: '8px' }}>
-              Barring everything else, how much did you enjoy the experience?
-            </label>
-            <div style={{ padding: '16px', border: '2px solid #ccc', borderRadius: '8px', backgroundColor: '#fff' }}>
+      <div className="flex-1 overflow-y-auto px-5 pb-8">
+        <form onSubmit={handleSubmit}>
+          <div
+            style={fieldGroupStyle}
+            className="rounded-2xl p-4"
+          >
+            <div
+              className="rounded-2xl p-4"
+              style={{
+                background: 'var(--bg-glass)',
+                border: '1px solid var(--border-subtle)',
+              }}
+            >
+              <label style={{ ...labelStyle, marginBottom: 12 }}>
+                How much did you enjoy it?
+              </label>
               <EnjoymentSlider
                 value={formData.userEnjoyment}
-                onChange={(v) => setFormData({ ...formData, userEnjoyment: v })}
+                onChange={(v) =>
+                  setFormData({ ...formData, userEnjoyment: v })
+                }
                 disabled={isLoading}
               />
             </div>
           </div>
 
-          <div style={{ marginBottom: '24px' }}>
-            <label htmlFor="name" style={{ display: 'block', color: '#000', fontWeight: 'bold', fontSize: '18px', marginBottom: '8px' }}>
-              Experience Name
+          <div style={fieldGroupStyle}>
+            <label htmlFor="name" style={labelStyle}>
+              Experience name
             </label>
             <input
               id="name"
               type="text"
               placeholder="e.g., Dinner at Mario's"
               value={formData.name}
-              onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+              onChange={(e) =>
+                setFormData({ ...formData, name: e.target.value })
+              }
               required
               disabled={isLoading}
-              style={{
-                width: '100%',
-                padding: '12px',
-                fontSize: '16px',
-                border: '2px solid #ccc',
-                borderRadius: '6px',
-                boxSizing: 'border-box',
-                backgroundColor: '#fff',
-                color: '#000'
-              }}
+              style={inputStyle}
             />
           </div>
 
-          <div style={{ marginBottom: '24px' }}>
-            <label htmlFor="category" style={{ display: 'block', color: '#000', fontWeight: 'bold', fontSize: '18px', marginBottom: '8px' }}>
+          <div style={fieldGroupStyle}>
+            <label htmlFor="category" style={labelStyle}>
               Category
             </label>
             <select
               id="category"
               value={formData.category}
-              onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+              onChange={(e) =>
+                setFormData({ ...formData, category: e.target.value })
+              }
               disabled={isLoading}
-              style={{
-                width: '100%',
-                padding: '12px',
-                fontSize: '16px',
-                border: '2px solid #ccc',
-                borderRadius: '6px',
-                boxSizing: 'border-box',
-                backgroundColor: '#fff',
-                color: '#000'
-              }}
+              style={inputStyle}
             >
               <option value="restaurant">Restaurant</option>
               <option value="cafe">Cafe</option>
@@ -121,8 +159,8 @@ export default function NewExperiencePage() {
             </select>
           </div>
 
-          <div style={{ marginBottom: '24px' }}>
-            <label htmlFor="tags" style={{ display: 'block', color: '#000', fontWeight: 'bold', fontSize: '18px', marginBottom: '8px' }}>
+          <div style={fieldGroupStyle}>
+            <label htmlFor="tags" style={labelStyle}>
               Tags (comma-separated)
             </label>
             <input
@@ -130,23 +168,16 @@ export default function NewExperiencePage() {
               type="text"
               placeholder="e.g., Italian, fine-dining, romantic"
               value={formData.tags}
-              onChange={(e) => setFormData({ ...formData, tags: e.target.value })}
+              onChange={(e) =>
+                setFormData({ ...formData, tags: e.target.value })
+              }
               disabled={isLoading}
-              style={{
-                width: '100%',
-                padding: '12px',
-                fontSize: '16px',
-                border: '2px solid #ccc',
-                borderRadius: '6px',
-                boxSizing: 'border-box',
-                backgroundColor: '#fff',
-                color: '#000'
-              }}
+              style={inputStyle}
             />
           </div>
 
-          <div style={{ marginBottom: '24px' }}>
-            <label htmlFor="cost" style={{ display: 'block', color: '#000', fontWeight: 'bold', fontSize: '18px', marginBottom: '8px' }}>
+          <div style={fieldGroupStyle}>
+            <label htmlFor="cost" style={labelStyle}>
               Cost ($)
             </label>
             <input
@@ -154,40 +185,26 @@ export default function NewExperiencePage() {
               type="number"
               placeholder="e.g., 85.50"
               value={formData.cost}
-              onChange={(e) => setFormData({ ...formData, cost: e.target.value })}
+              onChange={(e) =>
+                setFormData({ ...formData, cost: e.target.value })
+              }
               disabled={isLoading}
-              style={{
-                width: '100%',
-                padding: '12px',
-                fontSize: '16px',
-                border: '2px solid #ccc',
-                borderRadius: '6px',
-                boxSizing: 'border-box',
-                backgroundColor: '#fff',
-                color: '#000'
-              }}
+              style={inputStyle}
             />
           </div>
 
-          <div style={{ marginBottom: '24px' }}>
-            <label htmlFor="socialShape" style={{ display: 'block', color: '#000', fontWeight: 'bold', fontSize: '18px', marginBottom: '8px' }}>
-              Social Setting
+          <div style={fieldGroupStyle}>
+            <label htmlFor="socialShape" style={labelStyle}>
+              Social setting
             </label>
             <select
               id="socialShape"
               value={formData.socialShape}
-              onChange={(e) => setFormData({ ...formData, socialShape: e.target.value })}
+              onChange={(e) =>
+                setFormData({ ...formData, socialShape: e.target.value })
+              }
               disabled={isLoading}
-              style={{
-                width: '100%',
-                padding: '12px',
-                fontSize: '16px',
-                border: '2px solid #ccc',
-                borderRadius: '6px',
-                boxSizing: 'border-box',
-                backgroundColor: '#fff',
-                color: '#000'
-              }}
+              style={inputStyle}
             >
               <option value="solo">Solo</option>
               <option value="pair">Pair</option>
@@ -196,73 +213,58 @@ export default function NewExperiencePage() {
             </select>
           </div>
 
-          <div style={{ marginBottom: '24px' }}>
-            <label htmlFor="startTime" style={{ display: 'block', color: '#000', fontWeight: 'bold', fontSize: '18px', marginBottom: '8px' }}>
+          <div style={fieldGroupStyle}>
+            <label htmlFor="startTime" style={labelStyle}>
               When
             </label>
             <input
               id="startTime"
               type="datetime-local"
               value={formData.startTime}
-              onChange={(e) => setFormData({ ...formData, startTime: e.target.value })}
+              onChange={(e) =>
+                setFormData({ ...formData, startTime: e.target.value })
+              }
               disabled={isLoading}
-              style={{
-                width: '100%',
-                padding: '12px',
-                fontSize: '16px',
-                border: '2px solid #ccc',
-                borderRadius: '6px',
-                boxSizing: 'border-box',
-                backgroundColor: '#fff',
-                color: '#000'
-              }}
+              style={inputStyle}
             />
           </div>
 
           {error && (
-            <div style={{
-              backgroundColor: '#fee2e2',
-              border: '2px solid #dc2626',
-              color: '#991b1b',
-              padding: '12px',
-              borderRadius: '6px',
-              fontWeight: 'bold',
-              marginBottom: '24px'
-            }}>
+            <div
+              className="rounded-lg p-3 mb-4 text-sm"
+              style={{
+                background: 'rgba(255, 143, 177, 0.10)',
+                border: '1px solid var(--accent-rose)',
+                color: 'var(--accent-rose)',
+              }}
+            >
               {error}
             </div>
           )}
 
-          <div style={{ display: 'flex', gap: '12px' }}>
+          <div className="flex gap-3 mt-2">
             <button
               type="submit"
               disabled={isLoading}
               style={{
                 flex: 1,
-                backgroundImage: isLoading ? 'linear-gradient(to right, #9ca3af, #9ca3af)' : 'linear-gradient(to right, rgb(37, 99, 235), rgb(29, 78, 216))',
-                color: 'white',
-                fontWeight: 'bold',
-                padding: '16px',
-                fontSize: '18px',
+                background: isLoading
+                  ? 'rgba(165, 133, 255, 0.25)'
+                  : 'linear-gradient(135deg, var(--accent-amber) 0%, var(--accent-purple) 100%)',
+                color: isLoading ? 'var(--text-muted)' : '#0c0820',
+                fontWeight: 700,
+                padding: '14px',
+                fontSize: '15px',
                 border: 'none',
-                borderRadius: '8px',
+                borderRadius: '12px',
                 cursor: isLoading ? 'not-allowed' : 'pointer',
-                boxShadow: '0 10px 15px rgba(0, 0, 0, 0.1)',
+                boxShadow: isLoading
+                  ? 'none'
+                  : '0 0 24px rgba(245, 168, 107, 0.45)',
                 transition: 'all 0.2s',
-                opacity: isLoading ? 0.7 : 1
-              }}
-              onMouseEnter={(e) => {
-                if (!isLoading) {
-                  (e.target as HTMLButtonElement).style.backgroundImage = 'linear-gradient(to right, rgb(29, 78, 216), rgb(25, 55, 178))';
-                }
-              }}
-              onMouseLeave={(e) => {
-                if (!isLoading) {
-                  (e.target as HTMLButtonElement).style.backgroundImage = 'linear-gradient(to right, rgb(37, 99, 235), rgb(29, 78, 216))';
-                }
               }}
             >
-              {isLoading ? '⏳ Creating...' : '✨ Create & Score'}
+              {isLoading ? 'Creating…' : 'Create & score'}
             </button>
             <a href="/" style={{ flex: 1, textDecoration: 'none' }}>
               <button
@@ -270,27 +272,15 @@ export default function NewExperiencePage() {
                 disabled={isLoading}
                 style={{
                   width: '100%',
-                  backgroundColor: '#6b7280',
-                  color: 'white',
-                  fontWeight: 'bold',
-                  padding: '16px',
-                  fontSize: '18px',
-                  border: 'none',
-                  borderRadius: '8px',
+                  background: 'rgba(165, 133, 255, 0.10)',
+                  color: 'var(--text-primary)',
+                  fontWeight: 600,
+                  padding: '14px',
+                  fontSize: '15px',
+                  border: '1px solid var(--border-subtle)',
+                  borderRadius: '12px',
                   cursor: isLoading ? 'not-allowed' : 'pointer',
-                  boxShadow: '0 10px 15px rgba(0, 0, 0, 0.1)',
                   transition: 'all 0.2s',
-                  opacity: isLoading ? 0.7 : 1
-                }}
-                onMouseEnter={(e) => {
-                  if (!isLoading) {
-                    (e.currentTarget.style.backgroundColor = '#4b5563');
-                  }
-                }}
-                onMouseLeave={(e) => {
-                  if (!isLoading) {
-                    (e.currentTarget.style.backgroundColor = '#6b7280');
-                  }
                 }}
               >
                 Cancel
