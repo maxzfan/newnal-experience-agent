@@ -52,6 +52,9 @@ export async function createAndScoreExperience(formData: FormData) {
     const farFromCluster = formData.get('farFromCluster');
     if (farFromCluster) metadata.farFromCluster = farFromCluster === 'on';
 
+    const imageUrl = formData.get('imageUrl');
+    if (imageUrl) metadata.imageUrl = imageUrl;
+
     const userEnjoyment = formData.get('userEnjoyment');
     if (userEnjoyment !== null && userEnjoyment !== '') {
       const parsed = parseFloat(userEnjoyment as string);

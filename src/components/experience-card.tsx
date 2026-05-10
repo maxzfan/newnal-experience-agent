@@ -21,17 +21,17 @@ interface ExperienceCardProps {
   compositeScore: number | null;
   topSubscores: Subscore[];
   userEnjoyment?: number;
+  imageUrl?: string;
 }
 
 export function ExperienceCard({
   id,
   name,
-  category,
   createdAt,
   status,
   compositeScore,
   topSubscores,
-  userEnjoyment,
+  imageUrl,
 }: ExperienceCardProps) {
   const isAnalyzing = status === 'pending' || status === 'streaming';
   const formattedDate = new Date(createdAt).toLocaleDateString('en-US', {
@@ -52,6 +52,15 @@ export function ExperienceCard({
         }}
       >
         <div className="space-y-3">
+          {imageUrl && (
+            <div className="w-full h-36 rounded-xl overflow-hidden -mt-0.5">
+              <img
+                src={imageUrl}
+                alt={name}
+                className="w-full h-full object-cover object-bottom"
+              />
+            </div>
+          )}
           {/* Header: Name and Category */}
           <div className="flex items-start justify-between gap-2">
             <div className="flex-1 min-w-0">
@@ -69,14 +78,10 @@ export function ExperienceCard({
               </p>
             </div>
             <span
-              className="whitespace-nowrap text-xs px-2 py-0.5 rounded-full"
-              style={{
-                background: 'rgba(107, 168, 255, 0.12)',
-                color: 'var(--accent-blue)',
-                border: '1px solid rgba(107, 168, 255, 0.25)',
-              }}
+              className="whitespace-nowrap text-xs"
+              style={{ color: 'var(--accent-blue)' }}
             >
-              {category}
+              view more →
             </span>
           </div>
 
@@ -117,11 +122,8 @@ export function ExperienceCard({
               >
                 {compositeScore !== null ? compositeScore.toFixed(1) : '-'}
               </div>
-              {/* User enjoyment + top AI subscores */}
+              {/* Top AI subscores */}
               <div className="flex flex-wrap gap-2 justify-center">
-                {typeof userEnjoyment === 'number' && (
-                  <SubscorePill name="userEnjoyment" score={userEnjoyment} />
-                )}
                 {topSubscores &&
                   topSubscores.length > 0 &&
                   topSubscores

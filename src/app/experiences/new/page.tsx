@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { createAndScoreExperience } from './actions';
 import { EnjoymentSlider } from '@/components/enjoyment-slider';
 
@@ -29,15 +30,21 @@ const fieldGroupStyle: React.CSSProperties = {
 };
 
 export default function NewExperiencePage() {
+  const searchParams = useSearchParams();
+  const prefillImageUrl = searchParams.get('imageUrl');
+
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(prefillImageUrl);
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [formData, setFormData] = useState({
-    name: '',
-    category: 'restaurant',
-    tags: '',
-    cost: '',
-    socialShape: 'solo',
-    startTime: new Date().toISOString().slice(0, 16),
+    name: searchParams.get('name') ?? '',
+    category: searchParams.get('category') ?? 'restaurant',
+    tags: searchParams.get('tags') ?? '',
+    cost: searchParams.get('cost') ?? '',
+    socialShape: searchParams.get('socialShape') ?? 'solo',
+    startTime: searchParams.get('startTime') ?? new Date().toISOString().slice(0, 16),
     userEnjoyment: 7,
   });
 
@@ -47,6 +54,18 @@ export default function NewExperiencePage() {
     setIsLoading(true);
 
     try {
+      let imageUrl: string | null = null;
+      if (imageFile) {
+        const uploadData = new FormData();
+        uploadData.append('file', imageFile);
+        const res = await fetch('/api/upload', { method: 'POST', body: uploadData });
+        if (!res.ok) throw new Error('Image upload failed');
+        const json = await res.json();
+        imageUrl = json.url;
+      } else if (prefillImageUrl) {
+        imageUrl = prefillImageUrl;
+      }
+
       const formDataObj = new FormData();
       formDataObj.append('name', formData.name);
       formDataObj.append('category', formData.category);
@@ -55,6 +74,7 @@ export default function NewExperiencePage() {
       formDataObj.append('socialShape', formData.socialShape);
       formDataObj.append('startTime', formData.startTime);
       formDataObj.append('userEnjoyment', String(formData.userEnjoyment));
+      if (imageUrl) formDataObj.append('imageUrl', imageUrl);
 
       await createAndScoreExperience(formDataObj);
     } catch (err) {
@@ -64,7 +84,7 @@ export default function NewExperiencePage() {
   };
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="flex flex-col min-h-full">
       <div className="px-5 pt-7 pb-4">
         <a
           href="/"
@@ -116,6 +136,85 @@ export default function NewExperiencePage() {
                 disabled={isLoading}
               />
             </div>
+          </div>
+
+          {/* Image picker */}
+          <div style={fieldGroupStyle}>
+            <label style={labelStyle}>Photo (optional)</label>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              style={{ display: 'none' }}
+              disabled={isLoading}
+              onChange={(e) => {
+                const file = e.target.files?.[0] ?? null;
+                setImageFile(file);
+                if (file) {
+                  const url = URL.createObjectURL(file);
+                  setImagePreview(url);
+                } else {
+                  setImagePreview(null);
+                }
+              }}
+            />
+            {imagePreview ? (
+              <div style={{ position: 'relative' }}>
+                <div
+                  className="w-full rounded-xl overflow-hidden"
+                  style={{ height: 180, cursor: 'pointer' }}
+                  onClick={() => !isLoading && fileInputRef.current?.click()}
+                >
+                  <img
+                    src={imagePreview}
+                    alt="Preview"
+                    style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center' }}
+                  />
+                </div>
+                <button
+                  type="button"
+                  disabled={isLoading}
+                  onClick={() => {
+                    setImageFile(null);
+                    setImagePreview(null);
+                    if (fileInputRef.current) fileInputRef.current.value = '';
+                  }}
+                  style={{
+                    position: 'absolute',
+                    top: 8,
+                    right: 8,
+                    background: 'rgba(7,5,15,0.75)',
+                    border: '1px solid var(--border-subtle)',
+                    color: 'var(--text-muted)',
+                    borderRadius: 8,
+                    padding: '2px 8px',
+                    fontSize: 12,
+                    cursor: 'pointer',
+                  }}
+                >
+                  Remove
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                disabled={isLoading}
+                onClick={() => fileInputRef.current?.click()}
+                style={{
+                  ...inputStyle,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 8,
+                  height: 80,
+                  cursor: 'pointer',
+                  color: 'var(--text-muted)',
+                  fontSize: 14,
+                }}
+              >
+                <span style={{ fontSize: 20 }}>+</span> Add photo
+              </button>
+            )}
           </div>
 
           <div style={fieldGroupStyle}>

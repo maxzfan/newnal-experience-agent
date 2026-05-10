@@ -76,7 +76,7 @@ export default async function ExperiencePage({
   const traceEvents = run.status === 'complete' ? await getTraceEventsForRun(run.id) : [];
 
   return (
-    <div className="min-h-screen p-4" style={{ color: 'var(--text-primary)' }}>
+    <div className="min-h-full p-4" style={{ color: 'var(--text-primary)' }}>
       <div className="max-w-2xl mx-auto">
         {/* Header Section */}
         <div className="mb-6">
@@ -96,6 +96,17 @@ export default async function ExperiencePage({
               />
             )}
           </div>
+
+          {/* Hero Image */}
+          {typeof experience.metadata?.imageUrl === 'string' && experience.metadata.imageUrl && (
+            <div className="w-full h-52 rounded-2xl overflow-hidden mb-4">
+              <img
+                src={experience.metadata.imageUrl}
+                alt={experience.name}
+                className="w-full h-full object-cover object-bottom"
+              />
+            </div>
+          )}
 
           {/* Title and Category */}
           <h1
@@ -139,23 +150,6 @@ export default async function ExperiencePage({
             )}
           </div>
 
-          {/* Metadata */}
-          {experience.metadata && Object.keys(experience.metadata).length > 0 && (
-            <div
-              className="text-sm space-y-1"
-              style={{ color: 'var(--text-muted)' }}
-            >
-              {experience.metadata.cost && (
-                <div>Cost: ${experience.metadata.cost}</div>
-              )}
-              {experience.metadata.socialShape && (
-                <div>Social: {experience.metadata.socialShape}</div>
-              )}
-              {experience.metadata.startTime && (
-                <div>Time: {experience.metadata.startTime}</div>
-              )}
-            </div>
-          )}
         </div>
 
         {/* Score Hero Section */}
@@ -291,6 +285,7 @@ export default async function ExperiencePage({
                   ? experience.metadata.userEnjoyment
                   : undefined
               }
+              experienceId={id}
             />
           </div>
         )}

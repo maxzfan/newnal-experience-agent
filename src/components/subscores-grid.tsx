@@ -4,20 +4,25 @@
  * SubscoresGrid: Display all 7 subscores with gradient circles and labels.
  *
  * - Optional self-reported "barring everything else, how much did you enjoy
- *   the experience?" row at the top.
+ *   the experience?" row at the top, with an expandable chevron to re-rate.
  * - Each subscore row has an expandable chevron that reveals the LLM's
  *   per-category reasoning.
  */
 
-import { useState } from 'react';
+import { useState, useRef, useEffect, useTransition } from 'react';
 import { Card } from '@/components/ui/card';
 import { scoreColors } from '@/lib/scoring/score-color';
+import { EnjoymentSlider } from '@/components/enjoyment-slider';
+import { updateUserEnjoyment } from '@/app/actions/update-user-enjoyment';
 
 interface SubscoresGridProps {
   subscores: Record<string, number>;
   rationales?: Record<string, string>;
   userEnjoyment?: number;
+  experienceId?: string;
 }
+
+type SaveState = 'idle' | 'saving' | 'saved' | 'error';
 
 const SUBSCORE_CONFIG: Record<string, { name: string }> = {
   healthImpact: { name: 'Health Impact' },
@@ -140,16 +145,32 @@ function userEnjoymentLabel(score: number) {
   return 'Loved it';
 }
 
-function UserEnjoymentRow({ score }: { score: number }) {
+function UserEnjoymentRow({
+  score,
+  onChange,
+  saveState,
+}: {
+  score: number;
+  onChange: (v: number) => void;
+  saveState: SaveState;
+}) {
+  const [open, setOpen] = useState(false);
+
   return (
     <div
-      className="rounded-xl p-3"
+      className="rounded-xl"
       style={{
         background: 'var(--bg-glass-strong)',
         border: '1px solid var(--border-strong)',
       }}
     >
-      <div className="flex items-center gap-3">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        className="w-full flex items-center gap-3 p-3 text-left cursor-pointer transition-colors"
+        style={{ color: 'var(--text-primary)' }}
+        aria-expanded={open}
+      >
         <ScoreCircle score={score} size={48} />
         <div className="flex-1 min-w-0">
           <div
@@ -163,16 +184,78 @@ function UserEnjoymentRow({ score }: { score: number }) {
             <span className="font-semibold">{userEnjoymentLabel(score)}</span>
           </div>
         </div>
-      </div>
+        <span
+          className="ml-auto inline-flex items-center justify-center w-7 h-7 rounded-full shrink-0"
+          style={{
+            background: 'rgba(245, 168, 107, 0.12)',
+            color: 'var(--text-muted)',
+          }}
+        >
+          <ChevronDown open={open} />
+        </span>
+      </button>
+      {open && (
+        <div className="px-3 pb-3 pt-0">
+          <EnjoymentSlider value={score} onChange={onChange} />
+          <div
+            className="mt-1 text-[11px] h-4"
+            style={{
+              color:
+                saveState === 'error'
+                  ? 'var(--accent-rose)'
+                  : 'var(--text-subtle)',
+            }}
+            aria-live="polite"
+          >
+            {saveState === 'saving' && 'Saving…'}
+            {saveState === 'saved' && 'Saved'}
+            {saveState === 'error' && "Couldn’t save — try again"}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
+
+const SAVE_DEBOUNCE_MS = 300;
 
 export function SubscoresGrid({
   subscores,
   rationales,
   userEnjoyment,
+  experienceId,
 }: SubscoresGridProps) {
+  const [localEnjoyment, setLocalEnjoyment] = useState<number | undefined>(userEnjoyment);
+  const [saveState, setSaveState] = useState<SaveState>('idle');
+  const [, startTransition] = useTransition();
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const didMount = useRef(false);
+
+  useEffect(() => {
+    if (!didMount.current) {
+      didMount.current = true;
+      return;
+    }
+    if (localEnjoyment === undefined || !experienceId) return;
+
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    debounceRef.current = setTimeout(() => {
+      setSaveState('saving');
+      startTransition(() => {
+        updateUserEnjoyment(experienceId, localEnjoyment)
+          .then(() => {
+            setSaveState('saved');
+            setTimeout(() => setSaveState((s) => (s === 'saved' ? 'idle' : s)), 1500);
+          })
+          .catch(() => setSaveState('error'));
+      });
+    }, SAVE_DEBOUNCE_MS);
+
+    return () => {
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+    };
+  }, [localEnjoyment, experienceId]);
+
   const items = Object.entries(subscores)
     .filter(([key]) => key in SUBSCORE_CONFIG)
     .sort((a, b) => a[0].localeCompare(b[0]))
@@ -186,11 +269,11 @@ export function SubscoresGrid({
   // Overall blends the AI subscores with the user's self-rated enjoyment
   // (when present), matching the composite shown on the feed and detail hero.
   const aiSum = items.reduce((sum, item) => sum + item.score, 0);
-  const includesUser = typeof userEnjoyment === 'number';
+  const includesUser = typeof localEnjoyment === 'number';
   const denominator = items.length + (includesUser ? 1 : 0);
   const compositeScore =
     denominator > 0
-      ? (aiSum + (includesUser ? userEnjoyment! : 0)) / denominator
+      ? (aiSum + (includesUser ? localEnjoyment! : 0)) / denominator
       : 5.0;
 
   return (
@@ -209,9 +292,13 @@ export function SubscoresGrid({
         Breakdown
       </h3>
 
-      {typeof userEnjoyment === 'number' && (
+      {typeof localEnjoyment === 'number' && (
         <div className="mb-4">
-          <UserEnjoymentRow score={userEnjoyment} />
+          <UserEnjoymentRow
+            score={localEnjoyment}
+            onChange={setLocalEnjoyment}
+            saveState={saveState}
+          />
         </div>
       )}
 

@@ -1,12 +1,16 @@
+import { BottomTabBar } from '@/components/bottom-tab-bar';
+
 export function PhoneFrame({ children }: { children: React.ReactNode }) {
   return (
     <div
-      className="flex items-center justify-center min-h-screen p-4"
+      className="flex items-center justify-center h-screen p-4"
       style={{ background: 'white' }}
     >
       <div
         className="relative w-full md:w-[390px] rounded-[2.5rem] overflow-hidden"
         style={{
+          height: 'calc(100vh - 2rem)',
+          maxHeight: 844,
           background: 'var(--bg-base)',
           border: '8px solid #1a1530',
           boxShadow:
@@ -14,12 +18,15 @@ export function PhoneFrame({ children }: { children: React.ReactNode }) {
         }}
       >
         <div
-          className="w-full min-h-screen relative"
+          className="w-full h-full flex flex-col"
           style={{
             background: 'var(--gradient-frame-glow), var(--bg-base)',
           }}
         >
-          {children}
+          <div className="flex-1 overflow-y-auto relative">
+            {children}
+          </div>
+          <BottomTabBar />
         </div>
       </div>
     </div>

@@ -24,7 +24,7 @@ export default function SignInPage() {
   };
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen p-6">
+    <div className="flex flex-col items-center justify-center min-h-full p-6">
       <div className="w-full max-w-md">
         <h1
           className="text-5xl text-center mb-2"
