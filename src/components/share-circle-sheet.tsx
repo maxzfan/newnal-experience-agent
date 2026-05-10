@@ -87,29 +87,29 @@ export function ShareCircleSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="w-full sm:w-[600px] h-auto rounded-t-2xl p-6">
-        <div className="mb-6">
+      <SheetContent className="w-full sm:w-[600px] max-h-[90vh] rounded-t-2xl p-4 sm:p-6 flex flex-col overflow-hidden">
+        <div className="mb-4">
           <h2 className="text-lg font-semibold">Share via Newnal</h2>
           <p className="text-sm text-slate-600">
             Send &quot;{experienceName}&quot; to your Personal AI
           </p>
         </div>
 
-        <div className="space-y-4">
+        <div className="space-y-3 flex-1 overflow-hidden flex flex-col">
           {/* Search Input */}
           <div>
             <Input
               placeholder="Search for a Personal AI..."
               value={query}
               onChange={(e) => handleSearch(e.target.value)}
-              className="w-full"
+              className="w-full text-sm"
               disabled={sharing}
             />
             {loading && <p className="text-xs text-slate-500 mt-2">Searching...</p>}
           </div>
 
           {/* Results List */}
-          <div className="space-y-2 max-h-[300px] overflow-y-auto">
+          <div className="space-y-2 overflow-y-auto flex-1 min-h-0">
             {results.length > 0 ? (
               results.map((ai) => (
                 <Card
@@ -135,11 +135,11 @@ export function ShareCircleSheet({
           </div>
 
           {/* Confirm Button */}
-          <div className="pt-4 border-t">
+          <div className="pt-3 border-t mt-auto">
             <Button
               onClick={handleConfirm}
               disabled={!selectedDid || sharing}
-              className="w-full py-6 text-base"
+              className="w-full py-2 text-sm sm:py-6 sm:text-base"
             >
               {sharing ? 'Sending...' : 'Send Circle'}
             </Button>
