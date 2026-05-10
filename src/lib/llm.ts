@@ -8,8 +8,8 @@ const wavespeed = createOpenAI({
 });
 
 export const llm = {
-  sonnet: wavespeed('anthropic/claude-sonnet-4-6'),
-  opus: wavespeed('anthropic/claude-opus-4-7'),
+  sonnet: wavespeed('anthropic/claude-sonnet-4.6'),
+  opus: wavespeed('anthropic/claude-opus-4.7'),
 };
 
 // Validate API key at runtime

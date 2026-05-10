@@ -53,17 +53,26 @@ Your job is to evaluate how well a specific experience matches the user (a Perso
 export function buildScoringTools(
   experienceId: string,
   runId: number,
-  experience: ScoringExperience
+  experience: ScoringExperience,
+  currentDid?: string
 ): Record<string, any> {
   return {
     get_self_profile: {
       description: 'Fetch the current user profile from Newnal (self)',
       inputSchema: z.object({}),
       execute: async () => {
-        // Note: In a real app, we'd get the self DID from the user session
-        // For now, return a placeholder or fetch from context
-        // This will be called with the actual user's DID in the route handler
-        return { message: 'Use get_profile with the user DID from session' };
+        if (!currentDid) {
+          return { error: 'Current user DID not available' };
+        }
+        try {
+          const profile = await newnal.getPersonalAIProfile({ did: currentDid });
+          return { success: true, profile };
+        } catch (error) {
+          return {
+            success: false,
+            error: error instanceof Error ? error.message : String(error),
+          };
+        }
       },
     },
     search_similar_ais: {
@@ -78,16 +87,31 @@ export function buildScoringTools(
           .describe('Number of similar AIs to return (default 5)'),
       }),
       execute: async ({ query, limit = 5 }: { query: string; limit?: number }) => {
-        const result = await newnal.searchPersonalAIs({ query });
-        return {
-          reasoning: result.reasoning,
-          results: result.personal_ai.slice(0, limit).map((ai) => ({
-            did: ai.ai_did,
-            name: ai.ai_name,
-            matchScore: ai.match_score,
-            matchReason: ai.match_reason,
-          })),
-        };
+        try {
+          const result = await newnal.searchPersonalAIs({ query });
+          if (!result || !result.personal_ai || !Array.isArray(result.personal_ai)) {
+            return {
+              reasoning: 'No results found',
+              results: [],
+            };
+          }
+          return {
+            reasoning: result.reasoning,
+            results: result.personal_ai.slice(0, limit).map((ai) => ({
+              did: ai.ai_did,
+              name: ai.ai_name,
+              matchScore: ai.match_score,
+              matchReason: ai.match_reason,
+            })),
+          };
+        } catch (error) {
+          console.error('search_similar_ais error:', error);
+          return {
+            reasoning: 'Search failed',
+            results: [],
+            error: error instanceof Error ? error.message : String(error),
+          };
+        }
       },
     },
     get_profile: {
@@ -124,8 +148,24 @@ export function buildScoringTools(
         experienceData: Record<string, any>;
       }) => {
         try {
+          if (!profileData || !experienceData) {
+            return {
+              profileDid,
+              subscores: {},
+              topSubscores: [],
+              error: 'Missing profile or experience data',
+            };
+          }
           const subscores = computeAllSubscores(profileData as PersonalAIProfile, experienceData as ScoringExperience);
           const top = topSubscores(subscores, 3);
+          if (!Array.isArray(top)) {
+            return {
+              profileDid,
+              subscores,
+              topSubscores: [],
+              error: 'Failed to compute top subscores',
+            };
+          }
           return {
             profileDid,
             subscores,
@@ -136,7 +176,9 @@ export function buildScoringTools(
             })),
           };
         } catch (error) {
+          console.error('compute_subscores error:', error);
           return {
+            profileDid,
             error: error instanceof Error ? error.message : String(error),
           };
         }
@@ -151,29 +193,30 @@ export function buildScoringTools(
           .min(0)
           .max(10)
           .describe('Score for the crowd (average of other profiles)'),
-        topSubscores: z.array(z.string()).describe('Top 3 subscores by magnitude'),
+        topSubscores: z.array(z.string()).optional().describe('Top 3 subscores by magnitude'),
         rationale: z.string().describe('2-4 sentence explanation of score'),
       }),
       execute: async ({
         forYou,
         crowd,
-        topSubscores: topSubsList,
+        topSubscores: topSubsList = [],
         rationale,
       }: {
         forYou: number;
         crowd: number;
-        topSubscores: string[];
+        topSubscores?: string[];
         rationale: string;
       }) => {
         try {
           // Finalize the run in the database
-          await finalizeRun(runId, forYou, crowd, undefined, topSubsList, rationale);
+          await finalizeRun(runId, forYou, crowd, undefined, topSubsList || [], rationale);
 
           return {
             success: true,
             message: `Score submitted: for_you=${forYou.toFixed(1)}, crowd=${crowd.toFixed(1)}`,
           };
         } catch (error) {
+          console.error('submit_final_score error:', error);
           return {
             success: false,
             error: error instanceof Error ? error.message : String(error),

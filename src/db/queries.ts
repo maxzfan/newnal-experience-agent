@@ -237,3 +237,7 @@ export async function getCompleteExperiencesWithScores(did: string) {
   }
   return results;
 }
+
+export async function deleteExperience(experienceId: string) {
+  return await db.delete(experiences).where(eq(experiences.id, experienceId));
+}

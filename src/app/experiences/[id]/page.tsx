@@ -19,6 +19,7 @@ import { RateTrace } from '@/components/rate-trace';
 import { TraceEventRenderer } from '@/components/trace-event-renderer';
 import { SubscoresGrid } from '@/components/subscores-grid';
 import { ShareButtonWrapper } from '@/components/share-button-wrapper';
+import { DeleteExperienceButton } from '@/components/delete-experience-button';
 
 interface ExperiencePageProps {
   params: Promise<{ id: string }>;
@@ -176,6 +177,11 @@ export default async function ExperiencePage({
               Share via Newnal
             </Button>
           )}
+        </div>
+
+        {/* Delete Button */}
+        <div className="mt-6 flex justify-center">
+          <DeleteExperienceButton experienceId={id} experienceName={experience.name} />
         </div>
       </div>
     </div>
