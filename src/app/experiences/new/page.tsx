@@ -42,18 +42,16 @@ export default function NewExperiencePage() {
   };
 
   return (
-    <div className="flex flex-col min-h-screen pb-20">
-      <div className="sticky top-0 bg-white border-b z-10">
-        <div className="p-4">
-          <h1 className="text-2xl font-bold text-black">New Experience</h1>
-          <p className="text-sm text-gray-700">Describe an experience to score</p>
-        </div>
+    <div className="flex flex-col min-h-screen bg-white pb-24">
+      <div className="bg-gradient-to-r from-blue-600 to-blue-700 text-white p-6 shadow-md">
+        <h1 className="text-3xl font-bold">LifeScore</h1>
+        <p className="text-blue-100 mt-1">Create a new experience</p>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-4">
-        <form onSubmit={handleSubmit} className="space-y-4 max-w-md">
+      <div className="flex-1 overflow-y-auto p-6">
+        <form onSubmit={handleSubmit} className="space-y-6 max-w-2xl">
           <div className="space-y-2">
-            <Label htmlFor="name" className="text-black font-semibold">Experience Name</Label>
+            <Label htmlFor="name" className="text-black font-bold text-lg">Experience Name</Label>
             <Input
               id="name"
               placeholder="e.g., Dinner at Mario's"
@@ -61,14 +59,15 @@ export default function NewExperiencePage() {
               onChange={(e) => setFormData({ ...formData, name: e.target.value })}
               required
               disabled={isLoading}
+              className="text-base p-3 border-2 border-gray-300"
             />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="category" className="text-black font-semibold">Category</Label>
+            <Label htmlFor="category" className="text-black font-bold text-lg">Category</Label>
             <select
               id="category"
-              className="w-full px-3 py-2 border rounded-md bg-white text-black"
+              className="w-full px-3 py-3 border-2 border-gray-300 rounded-md bg-white text-black text-base"
               value={formData.category}
               onChange={(e) => setFormData({ ...formData, category: e.target.value })}
               disabled={isLoading}
@@ -84,7 +83,7 @@ export default function NewExperiencePage() {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="tags" className="text-black font-semibold">Tags (comma-separated)</Label>
+            <Label htmlFor="tags" className="text-black font-bold text-lg">Tags (comma-separated)</Label>
             <Input
               id="tags"
               placeholder="e.g., Italian, fine-dining, romantic"
@@ -95,7 +94,7 @@ export default function NewExperiencePage() {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="cost" className="text-black font-semibold">Cost ($)</Label>
+            <Label htmlFor="cost" className="text-black font-bold text-lg">Cost ($)</Label>
             <Input
               id="cost"
               type="number"
@@ -107,10 +106,10 @@ export default function NewExperiencePage() {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="socialShape" className="text-black font-semibold">Social Setting</Label>
+            <Label htmlFor="socialShape" className="text-black font-bold text-lg">Social Setting</Label>
             <select
               id="socialShape"
-              className="w-full px-3 py-2 border rounded-md bg-white text-black"
+              className="w-full px-3 py-3 border-2 border-gray-300 rounded-md bg-white text-black text-base"
               value={formData.socialShape}
               onChange={(e) => setFormData({ ...formData, socialShape: e.target.value })}
               disabled={isLoading}
@@ -123,7 +122,7 @@ export default function NewExperiencePage() {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="startTime" className="text-black font-semibold">When</Label>
+            <Label htmlFor="startTime" className="text-black font-bold text-lg">When</Label>
             <Input
               id="startTime"
               type="datetime-local"
@@ -133,11 +132,21 @@ export default function NewExperiencePage() {
             />
           </div>
 
-          {error && <div className="text-red-600 text-sm font-semibold">{error}</div>}
+          {error && (
+            <div className="bg-red-100 border-2 border-red-600 text-red-800 p-3 rounded font-semibold">
+              {error}
+            </div>
+          )}
 
-          <Button type="submit" disabled={isLoading} className="w-full mt-6 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 text-lg">
-            {isLoading ? 'Creating...' : 'Create & Score'}
-          </Button>
+          <div className="pt-4 border-t border-gray-300">
+            <button
+              type="submit"
+              disabled={isLoading}
+              className="w-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 disabled:from-gray-400 disabled:to-gray-500 text-white font-bold py-4 px-6 rounded-lg text-lg shadow-lg transition"
+            >
+              {isLoading ? '⏳ Creating...' : '✨ Create & Score'}
+            </button>
+          </div>
         </form>
       </div>
     </div>
