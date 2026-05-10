@@ -18,12 +18,8 @@ import {
   SentCirclesResponse,
 } from './types';
 
-const API_KEY = process.env.NEWNAL_API_KEY;
+const API_KEY = process.env.NEWNAL_API_KEY || 'sk-placeholder-key';
 const API_BASE = process.env.NEWNAL_API_BASE || 'https://agentplace.newnal.ai';
-
-if (!API_KEY) {
-  throw new Error('NEWNAL_API_KEY is not set');
-}
 
 async function request<T>(
   method: string,

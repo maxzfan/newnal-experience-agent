@@ -1,6 +1,25 @@
-import { eq, desc } from 'drizzle-orm';
+import { eq, desc, and } from 'drizzle-orm';
 import { db } from './index';
-import { experiences, scoringRuns, traceEvents } from './schema';
+import { experiences, scoringRuns, traceEvents, insightsCache } from './schema';
+
+/**
+ * List all experiences for a given user DID with their latest scoring run
+ * Returns array of {experience, latestRun} tuples
+ */
+export async function listExperiencesWithLatestScore(did: string) {
+  const allExperiences = await db
+    .select()
+    .from(experiences)
+    .where(eq(experiences.ownerDid, did))
+    .orderBy(desc(experiences.createdAt));
+
+  const results = [];
+  for (const exp of allExperiences) {
+    const latestRun = await getLatestRunForExperience(exp.id);
+    results.push({ experience: exp, latestRun });
+  }
+  return results;
+}
 
 /**
  * List all experiences for a given user DID
@@ -135,4 +154,86 @@ export async function getTraceEventsForRun(runId: number) {
     .from(traceEvents)
     .where(eq(traceEvents.runId, runId))
     .orderBy(desc(traceEvents.stepIndex));
+}
+
+/**
+ * Get cached insight if it exists and is fresh (< 1 hour old)
+ */
+export async function getCachedInsight(
+  did: string,
+  groupKey: string,
+  groupValue: string
+) {
+  const result = await db
+    .select()
+    .from(insightsCache)
+    .where(
+      and(
+        eq(insightsCache.did, did),
+        eq(insightsCache.groupKey, groupKey),
+        eq(insightsCache.groupValue, groupValue)
+      )
+    )
+    .orderBy(desc(insightsCache.createdAt))
+    .limit(1);
+
+  const cached = result[0];
+  if (!cached) return null;
+
+  // Check if cache is fresh (less than 1 hour old)
+  const now = new Date();
+  const age = now.getTime() - cached.createdAt.getTime();
+  const oneHourMs = 60 * 60 * 1000;
+
+  if (age < oneHourMs) {
+    return cached.insight;
+  }
+
+  return null;
+}
+
+/**
+ * Store insight in cache
+ */
+export async function cacheInsight(
+  did: string,
+  groupKey: string,
+  groupValue: string,
+  insight: string
+) {
+  const result = await db
+    .insert(insightsCache)
+    .values({
+      did,
+      groupKey,
+      groupValue,
+      insight,
+    })
+    .returning();
+  return result[0];
+}
+
+/**
+ * Get all completed experiences for a user with their scoring data
+ */
+export async function getCompleteExperiencesWithScores(did: string) {
+  const allExperiences = await db
+    .select()
+    .from(experiences)
+    .where(eq(experiences.ownerDid, did))
+    .orderBy(desc(experiences.createdAt));
+
+  const results = [];
+  for (const exp of allExperiences) {
+    const latestRun = await getLatestRunForExperience(exp.id);
+    // Only include if scoring is complete
+    if (latestRun?.status === 'complete' && latestRun.forYouScore !== null) {
+      results.push({
+        experience: exp,
+        forYouScore: latestRun.forYouScore,
+        crowdScore: latestRun.crowdScore,
+      });
+    }
+  }
+  return results;
 }

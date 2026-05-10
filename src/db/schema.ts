@@ -74,3 +74,15 @@ export const traceEvents = sqliteTable(
     }).onDelete('cascade'),
   ]
 );
+
+// Insights cache table: stores cached insights for groups of experiences
+export const insightsCache = sqliteTable('insights_cache', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  did: text('did').notNull(),
+  groupKey: text('group_key').notNull(), // 'category', 'tag', 'dow' (day of week)
+  groupValue: text('group_value').notNull(), // category name, tag name, or day of week
+  insight: text('insight').notNull(), // Generated insight text
+  createdAt: integer('created_at', { mode: 'timestamp' })
+    .notNull()
+    .default(sql`CURRENT_TIMESTAMP`),
+});
