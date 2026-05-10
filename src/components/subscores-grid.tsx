@@ -183,9 +183,14 @@ export function SubscoresGrid({
       rationale: rationales?.[key],
     }));
 
+  // Overall blends the AI subscores with the user's self-rated enjoyment
+  // (when present), matching the composite shown on the feed and detail hero.
+  const aiSum = items.reduce((sum, item) => sum + item.score, 0);
+  const includesUser = typeof userEnjoyment === 'number';
+  const denominator = items.length + (includesUser ? 1 : 0);
   const compositeScore =
-    items.length > 0
-      ? items.reduce((sum, item) => sum + item.score, 0) / items.length
+    denominator > 0
+      ? (aiSum + (includesUser ? userEnjoyment! : 0)) / denominator
       : 5.0;
 
   return (

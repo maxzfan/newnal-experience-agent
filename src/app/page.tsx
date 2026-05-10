@@ -8,6 +8,7 @@ import { OmniHeader } from '@/components/omni-header';
 import { BottomTabBar } from '@/components/bottom-tab-bar';
 import { RateLatestExperienceCard } from '@/components/rate-latest-experience-card';
 import { RecommendedTonightCard } from '@/components/recommended-tonight-card';
+import { blendedComposite } from '@/lib/scoring/composite';
 
 interface Subscore {
   name: string;
@@ -46,23 +47,28 @@ export default async function FeedPage() {
         {rest.length > 0 && (
           <div className="space-y-3 pt-1">
             <SectionLabel>Your experiences</SectionLabel>
-            {rest.map(({ experience, latestRun }) => (
-              <ExperienceCard
-                key={experience.id}
-                id={experience.id}
-                name={experience.name}
-                category={experience.category}
-                createdAt={experience.createdAt}
-                status={latestRun?.status || null}
-                compositeScore={latestRun?.forYouScore || null}
-                topSubscores={formatTopSubscores(latestRun)}
-                userEnjoyment={
-                  typeof experience.metadata?.userEnjoyment === 'number'
-                    ? experience.metadata.userEnjoyment
-                    : undefined
-                }
-              />
-            ))}
+            {rest.map(({ experience, latestRun }) => {
+              const userEnj =
+                typeof experience.metadata?.userEnjoyment === 'number'
+                  ? experience.metadata.userEnjoyment
+                  : undefined;
+              return (
+                <ExperienceCard
+                  key={experience.id}
+                  id={experience.id}
+                  name={experience.name}
+                  category={experience.category}
+                  createdAt={experience.createdAt}
+                  status={latestRun?.status || null}
+                  compositeScore={blendedComposite(
+                    latestRun?.forYouScore ?? null,
+                    userEnj ?? null
+                  )}
+                  topSubscores={formatTopSubscores(latestRun)}
+                  userEnjoyment={userEnj}
+                />
+              );
+            })}
           </div>
         )}
 

@@ -13,6 +13,7 @@ import { notFound, redirect } from 'next/navigation';
 import { getCurrentDid } from '@/lib/auth';
 import { getExperienceById, getLatestRunForExperience, getTraceEventsForRun } from '@/db/queries';
 import { Card } from '@/components/ui/card';
+import { blendedComposite } from '@/lib/scoring/composite';
 import { RateTrace } from '@/components/rate-trace';
 import { TraceEventRenderer } from '@/components/trace-event-renderer';
 import { SubscoresGrid } from '@/components/subscores-grid';
@@ -168,7 +169,7 @@ export default async function ExperiencePage({
             }}
           >
             <div className="flex justify-center gap-8 items-center mb-6">
-              {/* For You Score */}
+              {/* For You Score (blends user enjoyment when present) */}
               <div className="text-center">
                 <div
                   className="text-6xl font-bold mb-2"
@@ -180,7 +181,14 @@ export default async function ExperiencePage({
                     backgroundClip: 'text',
                   }}
                 >
-                  {run.forYouScore.toFixed(1)}
+                  {(
+                    blendedComposite(
+                      run.forYouScore,
+                      typeof experience.metadata?.userEnjoyment === 'number'
+                        ? experience.metadata.userEnjoyment
+                        : null
+                    ) ?? run.forYouScore
+                  ).toFixed(1)}
                 </div>
                 <div
                   className="text-xs uppercase tracking-wider font-semibold"
