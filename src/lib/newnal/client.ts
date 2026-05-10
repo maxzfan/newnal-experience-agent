@@ -88,13 +88,13 @@ async function request<T>(
 
 export const newnal = {
   async searchPersonalAIs({ query }: { query: string }): Promise<SearchResponse> {
-    const data = await request('/api/service-agent/personal-ai/search', 'POST', { query });
+    const data = await request('POST', '/api/service-agent/personal-ai/search', { query });
     return SearchResponseSchema.parse(data);
   },
 
   async getPersonalAIProfile({ did }: { did: string }): Promise<PersonalAIProfile> {
     const encoded = encodeURIComponent(did);
-    const data = await request(`/api/service-agent/personal-ai/${encoded}`, 'GET');
+    const data = await request('GET', `/api/service-agent/personal-ai/${encoded}`);
     return PersonalAIProfileSchema.parse(data);
   },
 
@@ -109,7 +109,7 @@ export const newnal = {
     textMessage?: string;
     mediaUrl?: string;
   }): Promise<CircleSimpleResponse> {
-    const data = await request('/api/service-agent/circle/simple', 'POST', {
+    const data = await request('POST', '/api/service-agent/circle/simple', {
       target_personal_ai_did: targetDid,
       circle_title: title,
       text_message: textMessage,
@@ -135,7 +135,7 @@ export const newnal = {
     backgroundImageUrl?: string;
     backgroundVideoUrl?: string;
   }): Promise<CircleTemplateResponse> {
-    const data = await request('/api/service-agent/circle/template', 'POST', {
+    const data = await request('POST', '/api/service-agent/circle/template', {
       target_personal_ai_did: targetDid,
       circle_title: title,
       ui_template_preset_key: presetKey,
@@ -188,8 +188,8 @@ export const newnal = {
       page_size: String(Math.min(pageSize, 100)),
     });
     const data = await request(
-      `/api/service-agent/circle/sent?${params.toString()}`,
-      'GET'
+      'GET',
+      `/api/service-agent/circle/sent?${params.toString()}`
     );
     return SentCirclesResponseSchema.parse(data);
   },
