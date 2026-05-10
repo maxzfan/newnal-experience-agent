@@ -43,3 +43,7 @@ lifescore.db-*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# claude code harness artifacts
+.claude/scheduled_tasks.lock
+.claude/worktrees/
