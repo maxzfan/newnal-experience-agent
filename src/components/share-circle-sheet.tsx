@@ -87,7 +87,7 @@ export function ShareCircleSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="w-full sm:w-[600px] max-h-[90vh] rounded-t-2xl p-4 sm:p-6 flex flex-col overflow-hidden">
+      <SheetContent className="p-4 sm:p-6">
         <div className="mb-4">
           <h2 className="text-lg font-semibold">Share via Newnal</h2>
           <p className="text-sm text-slate-600">

@@ -33,6 +33,7 @@ export const scoringRuns = sqliteTable(
     forYouScore: real('for_you_score'),
     crowdScore: real('crowd_score'),
     subscores: text('subscores', { mode: 'json' }).$type<Record<string, number>>(),
+    subscoreRationales: text('subscore_rationales', { mode: 'json' }).$type<Record<string, string>>(),
     topSubscores: text('top_subscores', { mode: 'json' }).$type<string[]>(),
     rationale: text('rationale'),
     errorMessage: text('error_message'),

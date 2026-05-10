@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { createAndScoreExperience } from './actions';
+import { EnjoymentSlider } from '@/components/enjoyment-slider';
 
 export default function NewExperiencePage() {
   const [isLoading, setIsLoading] = useState(false);
@@ -13,6 +14,7 @@ export default function NewExperiencePage() {
     cost: '',
     socialShape: 'solo',
     startTime: new Date().toISOString().slice(0, 16),
+    userEnjoyment: 7,
   });
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -28,6 +30,7 @@ export default function NewExperiencePage() {
       formDataObj.append('cost', formData.cost);
       formDataObj.append('socialShape', formData.socialShape);
       formDataObj.append('startTime', formData.startTime);
+      formDataObj.append('userEnjoyment', String(formData.userEnjoyment));
 
       await createAndScoreExperience(formDataObj);
     } catch (err) {
@@ -50,6 +53,19 @@ export default function NewExperiencePage() {
 
       <div style={{ flex: 1, overflowY: 'auto', padding: '24px' }}>
         <form onSubmit={handleSubmit} style={{ maxWidth: '800px' }}>
+          <div style={{ marginBottom: '24px' }}>
+            <label style={{ display: 'block', color: '#000', fontWeight: 'bold', fontSize: '18px', marginBottom: '8px' }}>
+              Barring everything else, how much did you enjoy the experience?
+            </label>
+            <div style={{ padding: '16px', border: '2px solid #ccc', borderRadius: '8px', backgroundColor: '#fff' }}>
+              <EnjoymentSlider
+                value={formData.userEnjoyment}
+                onChange={(v) => setFormData({ ...formData, userEnjoyment: v })}
+                disabled={isLoading}
+              />
+            </div>
+          </div>
+
           <div style={{ marginBottom: '24px' }}>
             <label htmlFor="name" style={{ display: 'block', color: '#000', fontWeight: 'bold', fontSize: '18px', marginBottom: '8px' }}>
               Experience Name

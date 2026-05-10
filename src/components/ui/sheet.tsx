@@ -1,5 +1,35 @@
 import * as React from "react"
-const Sheet = ({ children, ...props }: any) => <div {...props}>{children}</div>
+
+interface SheetProps {
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  children?: React.ReactNode;
+}
+
+const Sheet = ({ open, onOpenChange, children }: SheetProps) => {
+  if (!open) return null;
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-end justify-center"
+      onClick={() => onOpenChange?.(false)}
+    >
+      <div className="absolute inset-0 bg-black/50" />
+      <div className="relative w-full flex justify-center" onClick={(e) => e.stopPropagation()}>
+        {children}
+      </div>
+    </div>
+  );
+};
+
 const SheetTrigger = ({ children, ...props }: any) => <button {...props}>{children}</button>
-const SheetContent = ({ children, ...props }: any) => <div className="fixed right-0 top-0 h-screen w-3/4 bg-white shadow-lg p-6" {...props}>{children}</div>
+
+const SheetContent = ({ children, className = "", ...props }: any) => (
+  <div
+    className={`w-full sm:max-w-[600px] max-h-[90dvh] bg-white rounded-t-2xl flex flex-col overflow-hidden ${className}`}
+    {...props}
+  >
+    {children}
+  </div>
+);
+
 export { Sheet, SheetTrigger, SheetContent }

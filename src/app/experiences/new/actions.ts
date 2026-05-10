@@ -52,6 +52,14 @@ export async function createAndScoreExperience(formData: FormData) {
     const farFromCluster = formData.get('farFromCluster');
     if (farFromCluster) metadata.farFromCluster = farFromCluster === 'on';
 
+    const userEnjoyment = formData.get('userEnjoyment');
+    if (userEnjoyment !== null && userEnjoyment !== '') {
+      const parsed = parseFloat(userEnjoyment as string);
+      if (!Number.isNaN(parsed)) {
+        metadata.userEnjoyment = Math.max(0, Math.min(10, parsed));
+      }
+    }
+
     // Validate required fields
     if (!name || !category) {
       throw new Error('Name and category are required');
