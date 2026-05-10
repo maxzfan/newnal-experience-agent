@@ -97,10 +97,12 @@ export async function POST(req: Request) {
       { status: 200, headers: { 'Content-Type': 'application/json' } }
     );
   } catch (error) {
-    console.error('Error in /api/score:', error);
+    const errorMsg = error instanceof Error ? error.message : String(error);
+    console.error('[/api/score] ERROR:', errorMsg, error instanceof Error ? error.stack : '');
     return new Response(
       JSON.stringify({
-        error: error instanceof Error ? error.message : 'Internal server error',
+        error: errorMsg,
+        details: process.env.NODE_ENV === 'development' ? String(error) : undefined,
       }),
       { status: 500, headers: { 'Content-Type': 'application/json' } }
     );

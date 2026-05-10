@@ -74,6 +74,7 @@ export function RateTrace({ experienceId, runId }: RateTraceProps) {
         }
 
         const data = await response.json();
+        console.log('[rate-trace] Scoring response:', data);
         setScore(data.score);
         setSubscores(data.subscores);
         setRationale(data.rationale);
