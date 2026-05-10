@@ -92,18 +92,27 @@ Return ONLY valid JSON in this exact format (no other text):
 }`;
 
     // Call Claude to generate scores
-    const response = await generateText({
-      model: llm.opus,
-      prompt: scoringPrompt,
-      temperature: 0.7,
-    });
+    console.log('[scoring] Calling LLM to score experience:', experience.name);
+    let response: any;
+    try {
+      response = await generateText({
+        model: llm.opus,
+        prompt: scoringPrompt,
+        temperature: 0.7,
+      });
+    } catch (llmErr) {
+      console.error('[scoring] LLM call failed:', llmErr);
+      throw llmErr;
+    }
+
+    console.log('[scoring] LLM response received:', response.text?.substring(0, 200));
 
     // Parse the JSON response
     let scoreData: any;
     try {
       scoreData = JSON.parse(response.text);
     } catch (parseErr) {
-      console.error('Failed to parse scoring response:', response.text);
+      console.error('[scoring] Failed to parse response:', response.text);
       throw new Error('Invalid scoring response format');
     }
 
@@ -164,20 +173,7 @@ Return ONLY valid JSON in this exact format (no other text):
       },
     };
   } catch (error) {
-    console.error('Error in scoring:', error);
-    return {
-      forYouScore: 5.0,
-      crowdScore: 5.0,
-      rationale: 'Scoring temporarily unavailable',
-      subscores: {
-        healthImpact: 5.0,
-        valueForMoney: 5.0,
-        enjoyment: 5.0,
-        socialFit: 5.0,
-        scheduleFit: 5.0,
-        valuesAlignment: 5.0,
-        styleMatch: 5.0,
-      },
-    };
+    console.error('[scoring] FULL ERROR:', error instanceof Error ? { message: error.message, stack: error.stack } : error);
+    throw error; // Re-throw so the API can return proper error
   }
 }
