@@ -14,12 +14,23 @@ import { getCurrentDid } from '@/lib/auth';
 import { getExperienceById, getLatestRunForExperience, getTraceEventsForRun } from '@/db/queries';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { RateTrace } from '@/components/rate-trace';
 import { TraceEventRenderer } from '@/components/trace-event-renderer';
 import { SubscoresGrid } from '@/components/subscores-grid';
 import { ShareButtonWrapper } from '@/components/share-button-wrapper';
 import { DeleteExperienceButton } from '@/components/delete-experience-button';
+
+function friendScoreStyle(score: number) {
+  const clamped = Math.max(0, Math.min(10, score));
+  const hue = (clamped / 10) * 120;
+  const lightness = clamped >= 5 ? 45 - (clamped - 5) * 2 : 55 - (5 - clamped) * 1;
+  const main = `hsl(${hue}, 70%, ${lightness}%)`;
+  const edge = `hsl(${hue}, 75%, ${Math.max(lightness - 12, 22)}%)`;
+  return {
+    background: `radial-gradient(circle at 30% 30%, ${main} 0%, ${edge} 100%)`,
+    boxShadow: `0 1px 3px rgba(0,0,0,0.10), inset 0 0 0 1px ${edge}`,
+  };
+}
 
 interface ExperiencePageProps {
   params: Promise<{ id: string }>;
@@ -69,11 +80,17 @@ export default async function ExperiencePage({
       <div className="max-w-2xl mx-auto">
         {/* Header Section */}
         <div className="mb-6">
-          {/* Breadcrumb / Back button */}
-          <div className="mb-4">
+          {/* Breadcrumb / Back button + Share */}
+          <div className="mb-4 flex items-center justify-between">
             <Link href="/" className="text-sm text-slate-600 hover:text-slate-900 underline">
               ← Back
             </Link>
+            {run.status === 'complete' && run.rationale && (
+              <ShareButtonWrapper
+                experienceName={experience.name}
+                rationale={run.rationale}
+              />
+            )}
           </div>
 
           {/* Title and Category */}
@@ -133,6 +150,28 @@ export default async function ExperiencePage({
               )}
             </div>
 
+            {/* Friends' Ratings */}
+            <div className="border-t pt-4 pb-2">
+              <div className="text-xs font-medium text-slate-500 uppercase tracking-wide mb-3">Friends</div>
+              <div className="flex justify-around">
+                {[
+                  { name: 'Sarah', score: 8.2 },
+                  { name: 'Marcus', score: 7.5 },
+                  { name: 'Priya', score: 9.1 },
+                ].map(({ name, score }) => (
+                  <div key={name} className="flex flex-col items-center gap-1">
+                    <div
+                      className="w-12 h-12 rounded-full flex items-center justify-center font-semibold text-white"
+                      style={friendScoreStyle(score)}
+                    >
+                      <span className="text-base" style={{ textShadow: '0 1px 1px rgba(0,0,0,0.25)' }}>{score}</span>
+                    </div>
+                    <span className="text-xs text-slate-500">{name}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
             {/* Rationale */}
             {run.rationale && (
               <div className="border-t pt-4">
@@ -145,7 +184,15 @@ export default async function ExperiencePage({
         {/* Subscores Grid */}
         {run.status === 'complete' && run.subscores && (
           <div className="mb-6">
-            <SubscoresGrid subscores={run.subscores} />
+            <SubscoresGrid
+              subscores={run.subscores}
+              rationales={run.subscoreRationales || undefined}
+              userEnjoyment={
+                typeof experience.metadata?.userEnjoyment === 'number'
+                  ? experience.metadata.userEnjoyment
+                  : undefined
+              }
+            />
           </div>
         )}
 
@@ -164,20 +211,6 @@ export default async function ExperiencePage({
             <RateTrace experienceId={id} runId={run.id} />
           </div>
         ) : null}
-
-        {/* Share Button */}
-        <div className="mt-6 flex justify-center">
-          {run.status === 'complete' && run.rationale ? (
-            <ShareButtonWrapper
-              experienceName={experience.name}
-              rationale={run.rationale}
-            />
-          ) : (
-            <Button disabled className="px-6">
-              Share via Newnal
-            </Button>
-          )}
-        </div>
 
         {/* Delete Button */}
         <div className="mt-6 flex justify-center">

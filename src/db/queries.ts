@@ -113,7 +113,8 @@ export async function finalizeRun(
   crowdScore: number | undefined,
   subscores: Record<string, number> | undefined,
   topSubscores: string[] | undefined,
-  rationale: string | undefined
+  rationale: string | undefined,
+  subscoreRationales?: Record<string, string>
 ) {
   const result = await db
     .update(scoringRuns)
@@ -122,6 +123,7 @@ export async function finalizeRun(
       forYouScore,
       crowdScore,
       subscores,
+      subscoreRationales,
       topSubscores,
       rationale,
       completedAt: new Date(),

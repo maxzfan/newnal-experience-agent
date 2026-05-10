@@ -80,7 +80,8 @@ export async function POST(req: Request) {
       score.crowdScore,
       score.subscores,
       [],
-      score.rationale
+      score.rationale,
+      score.subscoreRationales
     );
 
     console.log(`[${new Date().toISOString()}] Run finalized in database`);

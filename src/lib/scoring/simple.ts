@@ -19,6 +19,15 @@ export interface SimplifiedScore {
     valuesAlignment: number;
     styleMatch: number;
   };
+  subscoreRationales: {
+    healthImpact: string;
+    valueForMoney: string;
+    enjoyment: string;
+    socialFit: string;
+    scheduleFit: string;
+    valuesAlignment: string;
+    styleMatch: string;
+  };
 }
 
 const SUBSCORE_DESCRIPTIONS: Record<string, string> = {
@@ -69,25 +78,34 @@ EXPERIENCE TO SCORE:
 - Social Setting: ${socialStr}
 - Time: ${timeStr}
 
-Score this experience on each dimension (0-10 scale, where 5 is neutral):
+Score this experience on each dimension (0.0–10.0 scale with one decimal place, where 5.0 is neutral). Use decimals freely — scores like 6.3 or 8.7 are expected and preferred over round numbers.
 
-1. **Health Impact** (0-10): Does this align with health goals, fitness, wellness, and sleep patterns?
-2. **Value for Money** (0-10): Is this a good value given the cost and the user's spending habits?
-3. **Enjoyment** (0-10): Does this match the user's interests, hobbies, and entertainment preferences?
-4. **Social Fit** (0-10): Does the social setting match their personality (introvert/extrovert/etc)?
-5. **Schedule Fit** (0-10): Does the timing work with their schedule and sleep patterns?
-6. **Values Alignment** (0-10): Does this align with their values (sustainability, novelty, etc)?
-7. **Style Match** (0-10): Does the aesthetic and style match their preferences?
+1. **Health Impact** (0.0–10.0): Does this align with health goals, fitness, wellness, and sleep patterns? Be conservative — a typical leisure or social activity that isn't explicitly health-focused should score 3–5. Reserve 7+ for experiences clearly tied to fitness, nutrition, or recovery.
+2. **Value for Money** (0.0–10.0): Is this a good value given the cost and the user's spending habits?
+3. **Enjoyment** (0.0–10.0): Does this match the user's interests, hobbies, and entertainment preferences?
+4. **Social Fit** (0.0–10.0): Does the social setting match their personality (introvert/extrovert/etc)?
+5. **Schedule Fit** (0.0–10.0): Does the timing work with their schedule and sleep patterns?
+6. **Values Alignment** (0.0–10.0): Does this align with their values (sustainability, novelty, etc)?
+7. **Style Match** (0.0–10.0): Does the aesthetic and style match their preferences?
+
+For each dimension, also write a 1-2 sentence reason that names the specific signal from the user profile or experience that drove the score (e.g. "Your profile flags 7-hour sleep targets and this 10pm dinner pushes against that.").
 
 Return ONLY valid JSON in this exact format (no other text):
 {
-  "healthImpact": <number 0-10>,
-  "valueForMoney": <number 0-10>,
-  "enjoyment": <number 0-10>,
-  "socialFit": <number 0-10>,
-  "scheduleFit": <number 0-10>,
-  "valuesAlignment": <number 0-10>,
-  "styleMatch": <number 0-10>,
+  "healthImpact": <decimal 0.0-10.0>,
+  "healthImpactReason": "<1-2 sentences>",
+  "valueForMoney": <decimal 0.0-10.0>,
+  "valueForMoneyReason": "<1-2 sentences>",
+  "enjoyment": <decimal 0.0-10.0>,
+  "enjoymentReason": "<1-2 sentences>",
+  "socialFit": <decimal 0.0-10.0>,
+  "socialFitReason": "<1-2 sentences>",
+  "scheduleFit": <decimal 0.0-10.0>,
+  "scheduleFitReason": "<1-2 sentences>",
+  "valuesAlignment": <decimal 0.0-10.0>,
+  "valuesAlignmentReason": "<1-2 sentences>",
+  "styleMatch": <decimal 0.0-10.0>,
+  "styleMatchReason": "<1-2 sentences>",
   "reasoning": "<brief explanation of the overall score>"
 }`;
 
@@ -98,7 +116,7 @@ Return ONLY valid JSON in this exact format (no other text):
       response = await generateText({
         model: llm.opus,
         prompt: scoringPrompt,
-        temperature: 0.7,
+        temperature: 0.3,
       });
     } catch (llmErr) {
       console.error('[scoring] LLM call failed:', llmErr);
@@ -158,6 +176,11 @@ Return ONLY valid JSON in this exact format (no other text):
 
     const rationale = scoreData.reasoning || `Top strengths: ${topNames}.`;
 
+    const reasonOrFallback = (key: string) =>
+      typeof scoreData[`${key}Reason`] === 'string' && scoreData[`${key}Reason`].trim()
+        ? String(scoreData[`${key}Reason`]).trim()
+        : SUBSCORE_DESCRIPTIONS[key] || '';
+
     return {
       forYouScore: Math.round(forYouScore * 10) / 10,
       crowdScore: Math.round(crowdScore * 10) / 10,
@@ -170,6 +193,15 @@ Return ONLY valid JSON in this exact format (no other text):
         scheduleFit: Math.round(subscores.scheduleFit * 10) / 10,
         valuesAlignment: Math.round(subscores.valuesAlignment * 10) / 10,
         styleMatch: Math.round(subscores.styleMatch * 10) / 10,
+      },
+      subscoreRationales: {
+        healthImpact: reasonOrFallback('healthImpact'),
+        valueForMoney: reasonOrFallback('valueForMoney'),
+        enjoyment: reasonOrFallback('enjoyment'),
+        socialFit: reasonOrFallback('socialFit'),
+        scheduleFit: reasonOrFallback('scheduleFit'),
+        valuesAlignment: reasonOrFallback('valuesAlignment'),
+        styleMatch: reasonOrFallback('styleMatch'),
       },
     };
   } catch (error) {
