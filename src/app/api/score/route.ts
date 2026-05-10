@@ -26,16 +26,21 @@ export async function POST(req: Request) {
     validateLLMConfig();
 
     const body = await req.json();
-    const { experienceId, runId, messages } = body;
+    let { experienceId, runId, messages } = body;
 
     // Validate required fields
-    if (!experienceId || !runId || !messages) {
+    if (!experienceId || !runId) {
       return new Response(
         JSON.stringify({
-          error: 'Missing required fields: experienceId, runId, messages',
+          error: 'Missing required fields: experienceId, runId',
         }),
         { status: 400, headers: { 'Content-Type': 'application/json' } }
       );
+    }
+
+    // Initialize messages if not provided
+    if (!messages || !Array.isArray(messages)) {
+      messages = [];
     }
 
     // Get current user DID
