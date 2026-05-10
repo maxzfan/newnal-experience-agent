@@ -1,23 +1,30 @@
+import { OmniHeader } from '@/components/omni-header';
 import { BottomTabBar } from '@/components/bottom-tab-bar';
 
 export default async function ProfilePage() {
   return (
-    <div className="flex flex-col min-h-screen pb-20">
-      {/* Header */}
-      <div className="sticky top-0 bg-white border-b z-10">
-        <div className="p-4">
-          <h1 className="text-2xl font-bold">Profile</h1>
+    <div className="relative flex flex-col min-h-screen pb-28">
+      <OmniHeader />
+
+      <div className="flex-1 px-4">
+        <div
+          className="rounded-2xl p-8 text-center mt-4"
+          style={{
+            background: 'var(--bg-glass)',
+            border: '1px solid var(--border-subtle)',
+            color: 'var(--text-muted)',
+          }}
+        >
+          <h2
+            className="text-lg font-semibold mb-2"
+            style={{ color: 'var(--text-primary)' }}
+          >
+            Profile
+          </h2>
+          <p className="text-sm">Profile page coming soon</p>
         </div>
       </div>
 
-      {/* Content */}
-      <div className="flex-1 p-4">
-        <div className="text-center text-gray-600 mt-8">
-          <p>Profile page coming soon</p>
-        </div>
-      </div>
-
-      {/* Bottom Tab Bar */}
       <BottomTabBar />
     </div>
   );

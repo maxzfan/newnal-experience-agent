@@ -11,6 +11,7 @@
 
 import { useState } from 'react';
 import { Card } from '@/components/ui/card';
+import { scoreColors } from '@/lib/scoring/score-color';
 
 interface SubscoresGridProps {
   subscores: Record<string, number>;
@@ -21,24 +22,14 @@ interface SubscoresGridProps {
 const SUBSCORE_CONFIG: Record<string, { name: string }> = {
   healthImpact: { name: 'Health Impact' },
   valueForMoney: { name: 'Value for Money' },
-  enjoyment: { name: 'Enjoyment' },
+  // Display-only rename: schema field stays `enjoyment` (AI-scored interest match).
+  // User-rated enjoyment surfaces separately as the userEnjoyment row.
+  enjoyment: { name: 'Interest Match' },
   socialFit: { name: 'Social Fit' },
   scheduleFit: { name: 'Schedule Fit' },
   valuesAlignment: { name: 'Values Alignment' },
   styleMatch: { name: 'Style Match' },
 };
-
-// Interpolate a score 0-10 along red → yellow → green using HSL hue.
-// 0 → hue 0 (red), 5 → hue 60 (yellow), 10 → hue 140 (deep green).
-function scoreColors(score: number) {
-  const clamped = Math.max(0, Math.min(10, score));
-  const hue = (clamped / 10) * 120;
-  const lightness =
-    clamped >= 5 ? 45 - (clamped - 5) * 2 : 55 - (5 - clamped) * 1;
-  const main = `hsl(${hue}, 70%, ${lightness}%)`;
-  const edge = `hsl(${hue}, 75%, ${Math.max(lightness - 12, 22)}%)`;
-  return { main, edge };
-}
 
 function ScoreCircle({
   score,
@@ -103,23 +94,37 @@ function SubscoreRow({
       : 'No detailed reasoning available for this category yet.';
 
   return (
-    <div className="border border-slate-200 rounded-lg">
+    <div
+      className="rounded-xl"
+      style={{
+        background: 'var(--bg-glass)',
+        border: '1px solid var(--border-subtle)',
+      }}
+    >
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="w-full flex items-center gap-3 p-3 text-left hover:bg-slate-50 cursor-pointer"
+        className="w-full flex items-center gap-3 p-3 text-left cursor-pointer transition-colors"
+        style={{ color: 'var(--text-primary)' }}
         aria-expanded={open}
       >
         <ScoreCircle score={score} />
-        <span className="flex-1 text-sm font-medium text-slate-800">
-          {name}
-        </span>
-        <span className="ml-auto inline-flex items-center justify-center w-7 h-7 rounded-full bg-slate-100 text-slate-700 hover:bg-slate-200">
+        <span className="flex-1 text-sm font-medium">{name}</span>
+        <span
+          className="ml-auto inline-flex items-center justify-center w-7 h-7 rounded-full"
+          style={{
+            background: 'rgba(165, 133, 255, 0.12)',
+            color: 'var(--text-muted)',
+          }}
+        >
           <ChevronDown open={open} />
         </span>
       </button>
       {open && (
-        <div className="px-3 pb-3 pt-0 text-sm text-slate-600 leading-relaxed">
+        <div
+          className="px-3 pb-3 pt-0 text-sm leading-relaxed"
+          style={{ color: 'var(--text-muted)' }}
+        >
           {body}
         </div>
       )}
@@ -137,14 +142,23 @@ function userEnjoymentLabel(score: number) {
 
 function UserEnjoymentRow({ score }: { score: number }) {
   return (
-    <div className="border border-slate-200 rounded-lg p-3 bg-slate-50/50">
+    <div
+      className="rounded-xl p-3"
+      style={{
+        background: 'var(--bg-glass-strong)',
+        border: '1px solid var(--border-strong)',
+      }}
+    >
       <div className="flex items-center gap-3">
         <ScoreCircle score={score} size={48} />
         <div className="flex-1 min-w-0">
-          <div className="text-xs uppercase tracking-wide text-slate-500 font-semibold">
+          <div
+            className="text-xs uppercase tracking-wide font-semibold"
+            style={{ color: 'var(--accent-amber)' }}
+          >
             Your enjoyment
           </div>
-          <div className="text-sm text-slate-800">
+          <div className="text-sm" style={{ color: 'var(--text-primary)' }}>
             Barring everything else,{' '}
             <span className="font-semibold">{userEnjoymentLabel(score)}</span>
           </div>
@@ -175,8 +189,20 @@ export function SubscoresGrid({
       : 5.0;
 
   return (
-    <Card className="p-6 bg-white border-slate-200">
-      <h3 className="text-lg font-semibold text-slate-900 mb-4">Breakdown</h3>
+    <Card
+      className="p-6"
+      style={{
+        background: 'var(--bg-glass)',
+        border: '1px solid var(--border-subtle)',
+        color: 'var(--text-primary)',
+      }}
+    >
+      <h3
+        className="text-lg font-semibold mb-4"
+        style={{ color: 'var(--text-primary)' }}
+      >
+        Breakdown
+      </h3>
 
       {typeof userEnjoyment === 'number' && (
         <div className="mb-4">
@@ -195,10 +221,14 @@ export function SubscoresGrid({
         ))}
       </div>
 
-      {/* Composite Score */}
-      <div className="border-t pt-4 flex items-center gap-3">
+      <div
+        className="pt-4 flex items-center gap-3"
+        style={{ borderTop: '1px solid var(--border-subtle)' }}
+      >
         <ScoreCircle score={compositeScore} size={56} fontSize={18} />
-        <div className="font-semibold text-slate-900">Overall</div>
+        <div className="font-semibold" style={{ color: 'var(--text-primary)' }}>
+          Overall
+        </div>
       </div>
     </Card>
   );

@@ -30,28 +30,35 @@ export function EnjoymentSlider({
   return (
     <div>
       <div className="flex items-baseline justify-between mb-2">
-        <span className="text-base font-semibold text-slate-900">
+        <span
+          className="text-base font-semibold"
+          style={{ color: 'var(--text-primary)' }}
+        >
           {value.toFixed(1)} / 10
         </span>
-        <span className="text-sm text-slate-600">{label(value)}</span>
+        <span className="text-sm" style={{ color: 'var(--text-muted)' }}>
+          {label(value)}
+        </span>
       </div>
       <input
         type="range"
         min={0}
         max={10}
-        step={0.5}
+        step={0.1}
         value={value}
         disabled={disabled}
         onChange={(e) => onChange(parseFloat(e.target.value))}
         className="enjoyment-slider w-full"
         style={
           {
-            // CSS custom prop drives the gradient track
             '--track-gradient': GRADIENT,
           } as React.CSSProperties
         }
       />
-      <div className="flex justify-between text-xs text-slate-500 mt-1">
+      <div
+        className="flex justify-between text-xs mt-1"
+        style={{ color: 'var(--text-subtle)' }}
+      >
         <span>0 — Hated it</span>
         <span>10 — Loved it</span>
       </div>
@@ -65,6 +72,7 @@ export function EnjoymentSlider({
           outline: none;
           cursor: ${disabled ? 'not-allowed' : 'pointer'};
           opacity: ${disabled ? 0.6 : 1};
+          box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.4);
         }
         .enjoyment-slider::-webkit-slider-thumb {
           appearance: none;
@@ -72,18 +80,22 @@ export function EnjoymentSlider({
           width: 26px;
           height: 26px;
           border-radius: 9999px;
-          background: white;
-          border: 3px solid #1e293b;
-          box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+          background: #fff;
+          border: 3px solid var(--accent-amber, #f5a86b);
+          box-shadow:
+            0 0 12px rgba(245, 168, 107, 0.55),
+            0 2px 4px rgba(0, 0, 0, 0.35);
           cursor: ${disabled ? 'not-allowed' : 'pointer'};
         }
         .enjoyment-slider::-moz-range-thumb {
           width: 26px;
           height: 26px;
           border-radius: 9999px;
-          background: white;
-          border: 3px solid #1e293b;
-          box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+          background: #fff;
+          border: 3px solid var(--accent-amber, #f5a86b);
+          box-shadow:
+            0 0 12px rgba(245, 168, 107, 0.55),
+            0 2px 4px rgba(0, 0, 0, 0.35);
           cursor: ${disabled ? 'not-allowed' : 'pointer'};
         }
         .enjoyment-slider::-moz-range-track {

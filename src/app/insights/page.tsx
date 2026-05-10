@@ -236,9 +236,11 @@ export default async function InsightsPage() {
 
   if (!did) {
     return (
-      <div className="flex flex-col min-h-screen pb-20">
+      <div className="relative flex flex-col min-h-screen pb-28">
         <div className="flex-1 flex flex-col items-center justify-center p-4">
-          <p className="text-gray-600">Please sign in to view insights</p>
+          <p style={{ color: 'var(--text-muted)' }}>
+            Please sign in to view insights
+          </p>
         </div>
         <BottomTabBar />
       </div>
@@ -251,18 +253,26 @@ export default async function InsightsPage() {
   // If no completed experiences, show empty state
   if (experiencesWithScores.length === 0) {
     return (
-      <div className="flex flex-col min-h-screen pb-20">
-        <div className="sticky top-0 bg-white border-b z-10">
-          <div className="p-4">
-            <h1 className="text-2xl font-bold">Insights</h1>
-          </div>
-        </div>
+      <div className="relative flex flex-col min-h-screen pb-28">
+        <GraphHeader />
         <div className="flex-1 flex flex-col items-center justify-center p-4">
-          <p className="text-gray-600 mb-6">
+          <p
+            className="mb-6 text-sm"
+            style={{ color: 'var(--text-muted)' }}
+          >
             Log 3+ experiences to start seeing patterns
           </p>
-          <Link href="/experiences/new">
-            <Button>Create your first experience</Button>
+          <Link
+            href="/experiences/new"
+            className="px-5 py-3 rounded-full font-semibold text-sm"
+            style={{
+              background:
+                'linear-gradient(135deg, var(--accent-amber) 0%, var(--accent-purple) 100%)',
+              color: '#0c0820',
+              boxShadow: '0 0 20px rgba(245, 168, 107, 0.35)',
+            }}
+          >
+            Create your first experience
           </Link>
         </div>
         <BottomTabBar />
@@ -303,14 +313,13 @@ export default async function InsightsPage() {
   // If no interesting groups found, show empty state
   if (topInterestingGroups.length === 0) {
     return (
-      <div className="flex flex-col min-h-screen pb-20">
-        <div className="sticky top-0 bg-white border-b z-10">
-          <div className="p-4">
-            <h1 className="text-2xl font-bold">Insights</h1>
-          </div>
-        </div>
+      <div className="relative flex flex-col min-h-screen pb-28">
+        <GraphHeader />
         <div className="flex-1 flex flex-col items-center justify-center p-4">
-          <p className="text-gray-600">
+          <p
+            className="text-sm"
+            style={{ color: 'var(--text-muted)' }}
+          >
             Log 3+ experiences in a category to start seeing patterns
           </p>
         </div>
@@ -328,19 +337,25 @@ export default async function InsightsPage() {
   );
 
   return (
-    <div className="flex flex-col min-h-screen pb-20">
-      <div className="sticky top-0 bg-white border-b z-10">
-        <div className="p-4">
-          <h1 className="text-2xl font-bold">Insights</h1>
-        </div>
-      </div>
+    <div className="relative flex flex-col min-h-screen pb-28">
+      <GraphHeader />
 
-      <div className="flex-1 p-4">
-        <div className="space-y-4">
+      <div className="flex-1 px-4 pb-4">
+        <div className="space-y-3">
           {insights.map((insight, idx) => (
-            <Card key={idx} className="border-[1.5px]">
+            <Card
+              key={idx}
+              className="rounded-2xl"
+              style={{
+                background: 'var(--bg-glass)',
+                border: '1px solid var(--border-subtle)',
+              }}
+            >
               <CardHeader>
-                <CardTitle className="text-lg">
+                <CardTitle
+                  className="text-base"
+                  style={{ color: 'var(--text-primary)' }}
+                >
                   {insight.group.key === 'category'
                     ? `Category: ${insight.group.value}`
                     : insight.group.key === 'tag'
@@ -349,9 +364,17 @@ export default async function InsightsPage() {
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-gray-700">{insight.text}</p>
+                <p
+                  className="text-sm leading-relaxed"
+                  style={{ color: 'var(--text-muted)' }}
+                >
+                  {insight.text}
+                </p>
               </CardContent>
-              <CardFooter className="text-sm text-gray-500 pt-0">
+              <CardFooter
+                className="text-xs pt-0"
+                style={{ color: 'var(--text-subtle)' }}
+              >
                 {insight.group.count} experiences in{' '}
                 {insight.group.key === 'category'
                   ? insight.group.value
@@ -367,5 +390,29 @@ export default async function InsightsPage() {
 
       <BottomTabBar />
     </div>
+  );
+}
+
+function GraphHeader() {
+  return (
+    <header className="px-5 pt-7 pb-4">
+      <div
+        className="text-[10px] uppercase tracking-[0.18em] font-semibold mb-1"
+        style={{ color: 'var(--accent-amber)' }}
+      >
+        Your patterns
+      </div>
+      <h1
+        className="text-3xl"
+        style={{
+          color: 'var(--text-primary)',
+          fontFamily: 'var(--font-syne), ui-serif, Georgia, serif',
+          fontWeight: 500,
+          letterSpacing: '-0.01em',
+        }}
+      >
+        Graph
+      </h1>
+    </header>
   );
 }

@@ -1,26 +1,71 @@
 @import "tailwindcss";
 
+/*
+ * Omni dark cosmic palette.
+ * Tokens flow into Tailwind via @theme inline so utilities like
+ * bg-bg-base, text-text-primary, border-border-subtle work as expected.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* surfaces */
+  --bg-base: #07050f;
+  --bg-elevated: #120f24;
+  --bg-glass: rgba(20, 18, 38, 0.65);
+  --bg-glass-strong: rgba(28, 24, 52, 0.78);
+
+  /* text */
+  --text-primary: #f4f1ff;
+  --text-muted: #9890b8;
+  --text-subtle: #6b6391;
+
+  /* accents (cosmic palette) */
+  --accent-purple: #a585ff;
+  --accent-amber: #f5a86b;
+  --accent-blue: #6ba8ff;
+  --accent-rose: #ff8fb1;
+
+  /* borders */
+  --border-subtle: rgba(165, 133, 255, 0.18);
+  --border-strong: rgba(165, 133, 255, 0.35);
+
+  /* gradients */
+  --gradient-cosmic:
+    radial-gradient(ellipse at 15% 20%, rgba(108, 70, 200, 0.45) 0%, transparent 55%),
+    radial-gradient(ellipse at 85% 80%, rgba(245, 168, 107, 0.35) 0%, transparent 55%),
+    radial-gradient(ellipse at 50% 110%, rgba(107, 168, 255, 0.28) 0%, transparent 60%),
+    linear-gradient(180deg, #050310 0%, #0c0820 50%, #07050f 100%);
+  --gradient-frame-glow:
+    radial-gradient(circle at 50% 0%, rgba(165, 133, 255, 0.18) 0%, transparent 60%),
+    radial-gradient(circle at 50% 100%, rgba(245, 168, 107, 0.12) 0%, transparent 60%);
+
+  /* legacy shadcn-compatible aliases */
+  --background: var(--bg-base);
+  --foreground: var(--text-primary);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --color-background: var(--bg-base);
+  --color-foreground: var(--text-primary);
+  --color-bg-base: var(--bg-base);
+  --color-bg-elevated: var(--bg-elevated);
+  --color-bg-glass: var(--bg-glass);
+  --color-bg-glass-strong: var(--bg-glass-strong);
+  --color-text-primary: var(--text-primary);
+  --color-text-muted: var(--text-muted);
+  --color-text-subtle: var(--text-subtle);
+  --color-accent-purple: var(--accent-purple);
+  --color-accent-amber: var(--accent-amber);
+  --color-accent-blue: var(--accent-blue);
+  --color-accent-rose: var(--accent-rose);
+  --color-border-subtle: var(--border-subtle);
+  --color-border-strong: var(--border-strong);
+  --font-sans: var(--font-plus-jakarta);
   --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-syne);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+html,
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: white;
+  color: var(--text-primary);
+  font-family: var(--font-plus-jakarta), system-ui, -apple-system, sans-serif;
 }

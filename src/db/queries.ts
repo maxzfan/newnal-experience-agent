@@ -243,3 +243,25 @@ export async function getCompleteExperiencesWithScores(did: string) {
 export async function deleteExperience(experienceId: string) {
   return await db.delete(experiences).where(eq(experiences.id, experienceId));
 }
+
+/**
+ * Merge `partial` into the experience's existing metadata JSON, preserving
+ * unrelated keys. Used by the home Rate-Latest card to update userEnjoyment
+ * without clobbering cost/socialShape/aesthetic/etc set during creation.
+ */
+export async function updateExperienceMetadata(
+  experienceId: string,
+  partial: Record<string, any>
+) {
+  const existing = await getExperienceById(experienceId);
+  if (!existing) return null;
+
+  const merged = { ...(existing.metadata ?? {}), ...partial };
+
+  await db
+    .update(experiences)
+    .set({ metadata: merged })
+    .where(eq(experiences.id, experienceId));
+
+  return getExperienceById(experienceId);
+}

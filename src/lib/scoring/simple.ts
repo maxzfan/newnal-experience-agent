@@ -6,6 +6,9 @@ import type { PersonalAIProfile } from '@/lib/newnal/types';
 import { llm } from '@/lib/llm';
 import { generateText } from 'ai';
 
+// Note: the `enjoyment` subscore is the AI-generated interest-match score.
+// In the UI it is displayed as "Interest Match" to disambiguate from the
+// user's self-rated enjoyment, which is stored on experiences.metadata.userEnjoyment.
 export interface SimplifiedScore {
   forYouScore: number;
   crowdScore: number;
@@ -80,7 +83,7 @@ EXPERIENCE TO SCORE:
 
 Score this experience on each dimension (0.0–10.0 scale with one decimal place, where 5.0 is neutral). Use decimals freely — scores like 6.3 or 8.7 are expected and preferred over round numbers.
 
-1. **Health Impact** (0.0–10.0): Does this align with health goals, fitness, wellness, and sleep patterns? Be conservative — a typical leisure or social activity that isn't explicitly health-focused should score 3–5. Reserve 7+ for experiences clearly tied to fitness, nutrition, or recovery.
+1. **Health Impact** (0.0–10.0): Assess the objective health impact of the activity itself — ignore the user's personal health goals entirely. Most leisure, social, and dining experiences should score 2–4 since they involve sedentary time, late hours, alcohol, or processed food. Only score 7+ for activities that are inherently physical or health-promoting (e.g. hiking, a gym class, meal prepping). Default toward the lower end.
 2. **Value for Money** (0.0–10.0): Is this a good value given the cost and the user's spending habits?
 3. **Enjoyment** (0.0–10.0): Does this match the user's interests, hobbies, and entertainment preferences?
 4. **Social Fit** (0.0–10.0): Does the social setting match their personality (introvert/extrovert/etc)?
